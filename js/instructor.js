@@ -64,7 +64,7 @@
       '<div class="row-actions">' + switcher +
         '<div class="tags" style="justify-content:flex-end">' +
           '<span class="badge ' + (online ? "badge-cyan" : "badge-indigo") + '">' + (online ? "Online" : "Offline") + "</span>" +
-          '<span class="badge badge-muted">' + App.esc(App.datesLabel(course.course_dates, 4)) + "</span>" +
+          App.daysButton(course.course_dates) +
         "</div></div></div>";
 
     var sw = $("courseSwitch");
@@ -344,14 +344,13 @@
       else if (r.status === "absent") absent[r.student_id] = (absent[r.student_id] || 0) + 1;
     });
 
-    var totals = {}, gradedCount = {};
+    var gradedCount = {};
     var ids = state.assignments.map(function (a) { return a.id; });
     if (ids.length) {
       var subs = await db.from("assignment_submissions").select("student_id, grade").in("assignment_id", ids);
       if (subs.error) App.toast(subs.error.message, "error");
       (subs.data || []).forEach(function (s) {
         if (s.grade === null || s.grade === undefined) return;
-        totals[s.student_id] = (totals[s.student_id] || 0) + Number(s.grade);
         gradedCount[s.student_id] = (gradedCount[s.student_id] || 0) + 1;
       });
     }
@@ -375,7 +374,6 @@
           '<div class="row-actions roster-badges">' +
             '<span class="badge badge-green">Present ' + p + "</span>" +
             '<span class="badge badge-rose">Absent ' + a + "</span>" +
-            '<span class="badge badge-violet">Total ' + fmtScore(totals[s.id] || 0) + "</span>" +
             '<span class="badge badge-muted">' + graded + " graded</span>" +
           "</div>" +
         "</div>" +
@@ -401,6 +399,7 @@
 
   /* ======================= Events + boot ======================= */
   function bindEvents() {
+    App.bindDaysButtons($("courseCard"));
     $("addFileBtn").addEventListener("click", function () {
       setError($("fileError"), "");
       $("fileForm").reset();

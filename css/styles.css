@@ -228,7 +228,6 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fo
   background: linear-gradient(135deg, var(--violet), var(--indigo));
   box-shadow: 0 10px 26px -12px rgba(139, 92, 246, 0.9);
 }
-.brand-name { font-size: 1.16rem; font-weight: 700; letter-spacing: -0.02em; }
 
 /* --- Dropdown menus ------------------------------------------------------ */
 .menu {
@@ -451,6 +450,17 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fo
 .badge-rose { background: rgba(251, 113, 133, 0.15); border-color: rgba(251, 113, 133, 0.4); color: #fecdd3; }
 .badge-amber { background: rgba(245, 158, 11, 0.15); border-color: rgba(245, 158, 11, 0.4); color: #fde68a; }
 .badge-muted { color: var(--muted); }
+
+/* Clickable "Days" pill that opens the course date modal. */
+.badge-btn { cursor: pointer; transition: background 0.2s, border-color 0.2s; }
+.badge-btn:hover { background: rgba(255, 255, 255, 0.14); border-color: var(--border-strong); }
+.badge-count { padding: 0 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.16); font-size: 0.68rem; }
+
+/* Session list inside the "Days" modal. */
+.days-summary { margin-bottom: 12px; color: var(--muted); font-size: 0.85rem; }
+.days-list { display: flex; flex-direction: column; gap: 2px; max-height: 320px; overflow-y: auto; }
+.days-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: var(--radius-sm); background: var(--surface); }
+.days-dot { width: 8px; height: 8px; flex: none; border-radius: 999px; background: var(--violet); }
 
 /* --- Buttons ------------------------------------------------------------- */
 .btn {

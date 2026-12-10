@@ -94,6 +94,69 @@
     return sorted.map(dateLabel).join(", ");
   }
 
+  /* Course dates pill. Instead of truncating the dates into a "+N more" badge,
+     a "Days" button opens a modal listing every session date. The dates ride
+     along in data-days (ISO values, safe to join with commas). */
+  function daysButton(dates) {
+    var sorted = (dates || []).slice().sort();
+    if (!sorted.length) return '<span class="badge badge-muted">No dates set</span>';
+    return '<button type="button" class="badge badge-btn" data-days-btn ' +
+      'data-days="' + esc(sorted.join(",")) + '" aria-haspopup="dialog">' +
+        "Days" +
+        '<span class="badge-count">' + sorted.length + "</span>" +
+      "</button>";
+  }
+
+  /* Shared "Days" modal, created on demand so every page gets it for free. */
+  function ensureDaysModal() {
+    var modal = document.getElementById("daysModal");
+    if (modal) return modal;
+    modal = document.createElement("div");
+    modal.className = "modal";
+    modal.id = "daysModal";
+    modal.setAttribute("aria-hidden", "true");
+    modal.setAttribute("role", "dialog");
+    modal.setAttribute("aria-modal", "true");
+    modal.setAttribute("aria-labelledby", "daysModalTitle");
+    modal.innerHTML =
+      '<div class="modal-card">' +
+        '<div class="modal-head">' +
+          '<h2 id="daysModalTitle">Course days</h2>' +
+          '<button type="button" class="icon-btn" data-close="daysModal" aria-label="Close">' +
+            '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>' +
+          "</button>" +
+        "</div>" +
+        '<div class="modal-body" id="daysModalBody"></div>' +
+        '<div class="modal-foot">' +
+          '<button type="button" class="btn" data-close="daysModal">Close</button>' +
+        "</div>" +
+      "</div>";
+    document.body.appendChild(modal);
+    return modal;
+  }
+
+  /* Opens the shared "Days" modal for any pill inside a container (delegated). */
+  function bindDaysButtons(container) {
+    if (!container) return;
+    container.addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-days-btn]");
+      if (!btn) return;
+      e.stopPropagation();
+      var dates = (btn.getAttribute("data-days") || "").split(",").filter(Boolean).sort();
+      var modal = ensureDaysModal();
+      var body = modal.querySelector("#daysModalBody");
+      var count = dates.length;
+      body.innerHTML =
+        '<p class="days-summary">' + count + (count === 1 ? " session" : " sessions") + "</p>" +
+        '<div class="days-list">' +
+          dates.map(function (d) {
+            return '<div class="days-item"><span class="days-dot"></span>' + esc(dateLabel(d)) + "</div>";
+          }).join("") +
+        "</div>";
+      openModal("daysModal");
+    });
+  }
+
   function todayISO() {
     var d = new Date();
     var pad = function (n) { return (n < 10 ? "0" : "") + n; };
@@ -316,8 +379,7 @@
     host.innerHTML =
       '<header class="topbar"><div class="topbar-inner">' +
         '<a class="topbar-brand" href="' + home + '">' +
-          '<img class="topbar-logo" src="assets/learn-era-logo.png" alt="" aria-hidden="true">' +
-          '<span class="brand-name">LearnEra</span>' +
+          '<img class="topbar-logo" src="assets/learn-era-brand.png" alt="LearnEra">' +
         "</a>" +
         '<div class="topbar-actions">' +
           '<div class="menu-anchor">' +
@@ -639,6 +701,8 @@
     fmtDate: fmtDate,
     dateLabel: dateLabel,
     datesLabel: datesLabel,
+    daysButton: daysButton,
+    bindDaysButtons: bindDaysButtons,
     todayISO: todayISO,
     avatarMarkup: avatarMarkup,
     draggableAvatar: draggableAvatar,

@@ -119,7 +119,7 @@
         '<p class="desc">' + (c.description ? App.esc(c.description) : "No description.") + "</p>" +
         '<div class="meta">' +
           '<span class="badge ' + (online ? "badge-cyan" : "badge-indigo") + '">' + (online ? "Online" : "Offline") + "</span>" +
-          '<span class="badge badge-muted">' + App.esc(App.datesLabel(c.course_dates, 4)) + "</span>" +
+          App.daysButton(c.course_dates) +
         "</div>" +
         '<div class="row-actions">' +
           '<button type="button" class="btn btn-sm btn-danger" data-del-course="' + c.id + '">Delete</button>' +
@@ -894,6 +894,7 @@
       if (delBtn) return deleteAccount(delBtn.dataset.del);
     });
 
+    App.bindDaysButtons($("coursesGrid"));
     $("coursesGrid").addEventListener("click", async function (e) {
       var btn = e.target.closest("[data-del-course]");
       if (!btn) return;
