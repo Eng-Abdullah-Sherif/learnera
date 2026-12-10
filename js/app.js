@@ -383,6 +383,15 @@
         "</a>" +
         '<div class="topbar-actions">' +
           '<div class="menu-anchor">' +
+            '<button type="button" class="icon-btn" id="notifBtn" aria-label="Notifications" aria-haspopup="true" aria-expanded="false">' +
+              ICON_BELL + '<span class="notif-dot" id="notifDot" hidden></span>' +
+            "</button>" +
+            '<div class="menu menu-wide" id="notifMenu">' +
+              '<div class="menu-head">Notifications</div>' +
+              '<div class="notif-list" id="notifList"><p class="notif-empty">You are all caught up.</p></div>' +
+            "</div>" +
+          "</div>" +
+          '<div class="menu-anchor">' +
             '<button type="button" class="profile-btn" id="profileBtn" aria-haspopup="true" aria-expanded="false">' +
               avatarMarkup(profile.avatar_url, name, "avatar-md", profile.avatar_position) +
               '<span class="who"><span class="who-name">' + esc(name) + "</span>" +
@@ -399,15 +408,6 @@
                 "<span>Settings</span></button>" +
               '<button type="button" class="menu-item menu-item-danger" id="logoutBtn">' + ICON_OUT +
                 "<span>Sign out</span></button>" +
-            "</div>" +
-          "</div>" +
-          '<div class="menu-anchor">' +
-            '<button type="button" class="icon-btn" id="notifBtn" aria-label="Notifications" aria-haspopup="true" aria-expanded="false">' +
-              ICON_BELL + '<span class="notif-dot" id="notifDot" hidden></span>' +
-            "</button>" +
-            '<div class="menu menu-wide" id="notifMenu">' +
-              '<div class="menu-head">Notifications</div>' +
-              '<div class="notif-list" id="notifList"><p class="notif-empty">You are all caught up.</p></div>' +
             "</div>" +
           "</div>" +
         "</div>" +
