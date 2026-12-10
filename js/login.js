@@ -9,6 +9,8 @@
   var passwordInput = document.getElementById("password");
   var errorBox = document.getElementById("loginError");
   var submitBtn = document.getElementById("submitBtn");
+  var togglePass = document.getElementById("togglePass");
+  var forgotLink = document.getElementById("forgotLink");
 
   function showError(message) {
     errorBox.textContent = message;
@@ -41,6 +43,27 @@
 
   /* Already signed in? Skip the form. */
   routeUser();
+
+  /* Show / hide the password. */
+  if (togglePass) {
+    togglePass.addEventListener("click", function () {
+      var show = passwordInput.type === "password";
+      passwordInput.type = show ? "text" : "password";
+      togglePass.classList.toggle("is-on", show);
+      togglePass.setAttribute("aria-label", show ? "Hide password" : "Show password");
+    });
+  }
+
+  if (forgotLink) {
+    forgotLink.addEventListener("click", function (e) {
+      e.preventDefault();
+      showError("Contact your LearnEra administrator to reset your password.");
+    });
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll(".login-terms a"), function (link) {
+    link.addEventListener("click", function (e) { e.preventDefault(); });
+  });
 
   form.addEventListener("submit", function (e) {
     e.preventDefault();

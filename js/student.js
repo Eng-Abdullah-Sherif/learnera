@@ -14,6 +14,7 @@
   var course = null;
   var isStudent = false;
   var pendingAssignmentId = null;
+  var files = [];
 
   var ICON_ANNOUNCE = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 0 1-5.8-1.6"/></svg>';
 
@@ -37,11 +38,7 @@
 
     var coursePanel = courseData
       ? '<button type="button" class="hero-course" id="heroCourseBtn">' +
-          '<span class="badge badge-violet">' + App.esc(courseData.name) + "</span>" +
-          '<span class="badge ' + (courseData.location === "online" ? "badge-cyan" : "badge-indigo") + '">' +
-            (courseData.location === "online" ? "Online" : "Offline") + "</span>" +
-          '<span class="badge badge-muted">' + App.esc(App.datesLabel(courseData.course_dates, 4)) + "</span>" +
-          '<span class="hero-course-hint">View full details</span>' +
+          '<span class="hero-course-name">' + App.esc(courseData.name) + "</span>" +
         "</button>"
       : '<div class="hero-course"><span class="badge badge-muted">No course assigned</span></div>';
 
@@ -78,12 +75,6 @@
     var dates = sortedDates(course.course_dates);
     var today = App.todayISO();
     var nextMarked = false;
-    var presentCount = 0;
-    var absentCount = 0;
-    dates.forEach(function (d) {
-      if (attendance[d] === "present") presentCount++;
-      else if (attendance[d] === "absent") absentCount++;
-    });
 
     var timeline = dates.length
       ? '<div class="tl">' + dates.map(function (d) {
@@ -108,14 +99,7 @@
     body.innerHTML =
       '<div class="detail-grid">' +
         '<div class="detail-info">' +
-          '<h3 class="detail-name">' + App.esc(course.name) + "</h3>" +
           '<p class="muted">' + (course.description ? App.esc(course.description) : "No description.") + "</p>" +
-          '<div class="tags">' +
-            '<span class="badge ' + (course.location === "online" ? "badge-cyan" : "badge-indigo") + '">' +
-              (course.location === "online" ? "Online" : "Offline") + "</span>" +
-            '<span class="badge badge-green">Present: ' + presentCount + "</span>" +
-            '<span class="badge badge-rose">Absent: ' + absentCount + "</span>" +
-          "</div>" +
         "</div>" +
         '<div class="detail-timeline">' +
           '<h4 class="detail-tl-title">Schedule</h4>' + timeline +
@@ -124,7 +108,55 @@
     App.openModal("courseDetailModal");
   }
 
+  /* ======================= Attendance summary ======================= */
+  async function loadStats() {
+    if (!course || !profile) return;
+    var res = await db.from("attendance")
+      .select("session_date, status")
+      .eq("student_id", profile.id)
+      .eq("course_id", course.id);
+    if (res.error) { App.toast(res.error.message, "error"); return; }
+
+    var present = 0, absent = 0;
+    (res.data || []).forEach(function (r) {
+      if (r.status === "present") present++;
+      else if (r.status === "absent") absent++;
+    });
+
+    var total = sortedDates(course.course_dates).length;
+    var pct = total ? Math.min(100, Math.round((present / total) * 100)) : 0;
+
+    $("statsRow").innerHTML =
+      '<div class="stats-inline">' +
+        '<div class="stat stat-green"><span class="stat-label">Attendance</span>' +
+          '<span class="stat-value">' + present + "<small>days</small></span></div>" +
+        '<div class="stat stat-rose"><span class="stat-label">Absence</span>' +
+          '<span class="stat-value">' + absent + "<small>days</small></span></div>" +
+        '<div class="stat stat-violet"><span class="stat-label">Completion</span>' +
+          '<span class="stat-value">' + pct + "<small>%</small></span>" +
+          '<div class="progress"><span style="width:' + pct + '%"></span></div></div>' +
+      "</div>";
+    $("statsRow").hidden = false;
+  }
+
   /* ======================= Course files ======================= */
+  function bindDownloads(root) {
+    root.querySelectorAll("[data-download-file]").forEach(function (btn) {
+      btn.addEventListener("click", function () { download(App.COURSE_FILE_BUCKET, btn.dataset.downloadFile, btn); });
+    });
+  }
+
+  function fileRow(f) {
+    return '<div class="row">' +
+      '<div class="row-main row-grow">' +
+        '<span class="title">' + App.esc(f.title) + "</span>" +
+        '<span class="sub">Added ' + App.fmtDate(f.uploaded_at) + "</span>" +
+      "</div>" +
+      '<div class="row-actions">' +
+        '<button type="button" class="btn btn-sm" data-download-file="' + App.esc(f.file_path) + '">Download</button>' +
+      "</div></div>";
+  }
+
   async function loadFiles() {
     var body = $("filesBody");
     if (!course) { body.innerHTML = emptyBlock("No course assigned yet."); return; }
@@ -133,23 +165,27 @@
       .eq("course_id", course.id)
       .order("uploaded_at", { ascending: false });
     if (res.error) { body.innerHTML = emptyBlock(res.error.message); return; }
-    var rows = res.data || [];
-    if (!rows.length) { body.innerHTML = emptyBlock("No files have been shared yet."); return; }
 
-    body.innerHTML = '<div class="list">' + rows.map(function (f) {
-      return '<div class="row">' +
-        '<div class="row-main row-grow">' +
-          '<span class="title">' + App.esc(f.title) + "</span>" +
-          '<span class="sub">Added ' + App.fmtDate(f.uploaded_at) + "</span>" +
-        "</div>" +
-        '<div class="row-actions">' +
-          '<button type="button" class="btn btn-sm" data-download-file="' + App.esc(f.file_path) + '">Download</button>' +
-        "</div></div>";
-    }).join("") + "</div>";
+    files = res.data || [];
+    if (!files.length) { body.innerHTML = emptyBlock("No files have been shared yet."); return; }
 
-    body.querySelectorAll("[data-download-file]").forEach(function (btn) {
-      btn.addEventListener("click", function () { download(App.COURSE_FILE_BUCKET, btn.dataset.downloadFile, btn); });
-    });
+    // Only the newest file is shown; the rest sit behind a "view all" button.
+    body.innerHTML = '<div class="list">' + fileRow(files[0]) +
+      (files.length > 1
+        ? '<div style="text-align:center"><button type="button" class="btn btn-sm" id="allFilesBtn">' +
+            "View all files (" + files.length + ")</button></div>"
+        : "") +
+      "</div>";
+
+    bindDownloads(body);
+    if ($("allFilesBtn")) $("allFilesBtn").addEventListener("click", openAllFiles);
+  }
+
+  function openAllFiles() {
+    var body = $("filesModalBody");
+    body.innerHTML = '<div class="list">' + files.map(fileRow).join("") + "</div>";
+    bindDownloads(body);
+    App.openModal("filesModal");
   }
 
   /* ======================= Assignments ======================= */
@@ -177,6 +213,7 @@
     body.innerHTML = '<div class="list">' + rows.map(function (a) {
       var sub = byId[a.id];
       var hasGrade = !!(sub && sub.grade !== null && sub.grade !== undefined);
+
       var actions = "";
       if (a.file_path) {
         actions += '<button type="button" class="btn btn-sm" data-download-file="' + App.esc(a.file_path) + '">Attachment</button>';
@@ -187,30 +224,33 @@
       }
       var status = isStudent
         ? (sub
-            ? '<span class="badge badge-green">Submitted ' + App.fmtDate(sub.submitted_at) + "</span>" +
-              (hasGrade ? '<span class="badge badge-violet">Grade ' + App.esc(fmtScore(sub.grade)) + "</span>" : "")
+            ? '<span class="badge badge-green">Submitted ' + App.fmtDate(sub.submitted_at) + "</span>"
             : '<span class="badge badge-rose">Not submitted</span>')
         : "";
-      var feedback = hasGrade && sub.feedback
-        ? '<p class="grade-feedback"><strong>Feedback:</strong> ' + App.esc(sub.feedback) + "</p>"
-        : "";
-      return '<div class="row" style="flex-direction:column;align-items:stretch;gap:10px">' +
-        '<div class="row">' +
-          '<div class="row-main row-grow">' +
-            '<span class="title">' + App.esc(a.title) + "</span>" +
-            '<span class="sub">' + (a.due_date ? "Due " + App.fmtDate(a.due_date) : "No due date") + "</span>" +
-          "</div>" +
-          status +
-          '<div class="row-actions">' + actions + "</div>" +
+
+      var grade = "";
+      var feedback = "";
+      if (isStudent && sub) {
+        grade = hasGrade
+          ? '<span class="badge badge-violet">Grade ' + App.esc(fmtScore(sub.grade)) + "</span>"
+          : '<span class="badge badge-muted">Not graded yet</span>';
+        feedback = hasGrade && sub.feedback
+          ? '<p class="grade-feedback"><strong>Feedback:</strong> ' + App.esc(sub.feedback) + "</p>"
+          : "";
+      }
+
+      return '<div class="row assign-item">' +
+        '<div class="assign-head">' +
+          '<span class="title">' + App.esc(a.title) + "</span>" +
+          (a.description ? '<span class="sub">' + App.esc(a.description) + "</span>" : "") +
         "</div>" +
-        (a.description ? '<p class="muted" style="font-size:.86rem">' + App.esc(a.description) + "</p>" : "") +
-        feedback +
+        '<div class="assign-line">' + actions + status + "</div>" +
+        (grade || feedback ? '<div class="assign-grade">' + grade + feedback + "</div>" : "") +
+        '<div class="assign-date">' + (a.due_date ? "Due " + App.fmtDate(a.due_date) : "No due date") + "</div>" +
       "</div>";
     }).join("") + "</div>";
 
-    body.querySelectorAll("[data-download-file]").forEach(function (btn) {
-      btn.addEventListener("click", function () { download(App.COURSE_FILE_BUCKET, btn.dataset.downloadFile, btn); });
-    });
+    bindDownloads(body);
     body.querySelectorAll("[data-submit]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         pendingAssignmentId = btn.dataset.submit;
@@ -287,6 +327,7 @@
 
     $("solutionInput").addEventListener("change", onSolutionChosen);
 
+    await loadStats();
     await loadFiles();
     await loadAssignments();
 

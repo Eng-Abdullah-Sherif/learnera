@@ -315,7 +315,11 @@
 
     host.innerHTML =
       '<header class="topbar"><div class="topbar-inner">' +
-        '<div class="topbar-left">' +
+        '<a class="topbar-brand" href="' + home + '">' +
+          '<img class="topbar-logo" src="assets/learn-era-logo.png" alt="" aria-hidden="true">' +
+          '<span class="brand-name">LearnEra</span>' +
+        "</a>" +
+        '<div class="topbar-actions">' +
           '<div class="menu-anchor">' +
             '<button type="button" class="profile-btn" id="profileBtn" aria-haspopup="true" aria-expanded="false">' +
               avatarMarkup(profile.avatar_url, name, "avatar-md", profile.avatar_position) +
@@ -345,10 +349,6 @@
             "</div>" +
           "</div>" +
         "</div>" +
-        '<a class="topbar-brand" href="' + home + '">' +
-          '<span class="brand-mark">' + LOGO + "</span>" +
-          '<span class="brand-name">LearnEra</span>' +
-        "</a>" +
       "</div></header>";
 
     var profileBtn = host.querySelector("#profileBtn");
@@ -382,6 +382,40 @@
   /* --- Settings dialog (password + picture) ------------------------------- */
   function sanitizeFilename(name) {
     return String(name).replace(/[^a-zA-Z0-9._-]/g, "-").slice(-60) || "avatar";
+  }
+
+  /* --- Avatar sizing -------------------------------------------------------- */
+  /* Downscales an oversized picture before upload. The aspect ratio is kept on
+     purpose, so the drag-to-reposition frame still has the whole photo to move
+     inside. Sending the browser a right-sized image is what keeps the avatar
+     crisp instead of looking pixelated in a small round frame. */
+  function resizeAvatar(file, maxSide) {
+    var max = maxSide || 512;
+    return new Promise(function (resolve) {
+      if (!file || !/^image\//.test(file.type)) return resolve(file);
+      var png = file.type === "image/png";
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      var finish = function (out) { URL.revokeObjectURL(url); resolve(out); };
+      img.onload = function () {
+        var w = img.naturalWidth, h = img.naturalHeight;
+        if (!w || !h || Math.max(w, h) <= max) return finish(file);
+        var scale = max / Math.max(w, h);
+        var canvas = document.createElement("canvas");
+        canvas.width = Math.round(w * scale);
+        canvas.height = Math.round(h * scale);
+        var ctx = canvas.getContext("2d");
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        canvas.toBlob(function (blob) {
+          if (!blob) return finish(file);
+          finish(new File([blob], png ? "avatar.png" : "avatar.jpg", { type: png ? "image/png" : "image/jpeg" }));
+        }, png ? "image/png" : "image/jpeg", 0.92);
+      };
+      img.onerror = function () { finish(file); };
+      img.src = url;
+    });
   }
 
   var settingsDragger = null;
@@ -476,10 +510,12 @@
     var uploaded = null;
     var upload = Promise.resolve(null);
     if (file) {
-      var path = currentProfile.id + "/" + Date.now() + "-" + sanitizeFilename(file.name);
-      upload = db.storage.from(AVATAR_BUCKET).upload(path, file, { cacheControl: "3600" }).then(function (up) {
-        if (up.error) throw new Error("Picture upload failed: " + up.error.message);
-        return db.storage.from(AVATAR_BUCKET).getPublicUrl(path).data.publicUrl;
+      upload = resizeAvatar(file).then(function (prepared) {
+        var path = currentProfile.id + "/" + Date.now() + "-" + sanitizeFilename(prepared.name);
+        return db.storage.from(AVATAR_BUCKET).upload(path, prepared, { cacheControl: "3600" }).then(function (up) {
+          if (up.error) throw new Error("Picture upload failed: " + up.error.message);
+          return db.storage.from(AVATAR_BUCKET).getPublicUrl(path).data.publicUrl;
+        });
       });
     }
 
@@ -606,6 +642,7 @@
     todayISO: todayISO,
     avatarMarkup: avatarMarkup,
     draggableAvatar: draggableAvatar,
+    resizeAvatar: resizeAvatar,
     homeFor: homeFor,
     toast: toast,
     openModal: openModal,

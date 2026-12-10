@@ -293,8 +293,9 @@
   async function uploadAvatar(file, prefix) {
     if (!file) return null;
     if (file.size > 3 * 1024 * 1024) throw new Error("Profile picture must be smaller than 3 MB.");
-    var path = prefix + "-" + Date.now() + "-" + sanitizeName(file.name);
-    var up = await db.storage.from(App.AVATAR_BUCKET).upload(path, file, { cacheControl: "3600" });
+    var prepared = await App.resizeAvatar(file);
+    var path = prefix + "-" + Date.now() + "-" + sanitizeName(prepared.name);
+    var up = await db.storage.from(App.AVATAR_BUCKET).upload(path, prepared, { cacheControl: "3600" });
     if (up.error) throw new Error("Picture upload failed: " + up.error.message);
     return db.storage.from(App.AVATAR_BUCKET).getPublicUrl(path).data.publicUrl;
   }
