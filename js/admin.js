@@ -11,6 +11,7 @@
     courses: [],
     accounts: [],
     coordCounts: {},
+    coordCourses: {},
     certificates: [],
     courseFiles: [],
     assignments: [],
@@ -32,6 +33,12 @@
     el.hidden = false;
   }
   function emptyBlock(text) { return '<div class="empty">' + App.esc(text) + "</div>"; }
+  /* True when PostgREST cannot find a table/column yet (migration not run). */
+  function isMissingTableError(err) {
+    if (!err) return false;
+    if (err.code === "PGRST205" || err.code === "PGRST204") return true;
+    return /schema cache/i.test(err.message || "") || /could not find the table/i.test(err.message || "");
+  }
   function sanitizeName(name) { return String(name).replace(/[^a-zA-Z0-9._-]/g, "-").slice(-60) || "file"; }
   function busy(btn, isBusy, label) {
     btn.disabled = isBusy;
@@ -67,6 +74,7 @@
 
   /* ======================= Courses ======================= */
   var courseDates = [];
+  var editingCourseId = null;
 
   function renderCourseDates() {
     var host = $("courseDates");
@@ -122,6 +130,7 @@
           App.daysButton(c.course_dates) +
         "</div>" +
         '<div class="row-actions">' +
+          '<button type="button" class="btn btn-sm" data-edit-course="' + c.id + '">Edit</button>' +
           '<button type="button" class="btn btn-sm btn-danger" data-del-course="' + c.id + '">Delete</button>' +
         "</div>" +
         "</article>";
@@ -142,6 +151,7 @@
     keepValue($("assignmentsCourse"), state.courses.length ? options : '<option value="">No courses yet</option>');
     keepValue($("fileCourse"), '<option value="">Select a course…</option>' + options);
     keepValue($("assignmentCourse"), '<option value="">Select a course…</option>' + options);
+    keepValue($("accountsFilter"), '<option value="">All accounts</option>' + options);
 
     renderCourseChips($("accCoordCourses"), []);
     renderCourseChips($("editCoordCourses"), []);
@@ -155,6 +165,22 @@
     if (!select.value) select.selectedIndex = 0;
   }
 
+  function openEditCourse(id) {
+    var c = state.courses.find(function (x) { return x.id === id; });
+    if (!c) return;
+    setError($("courseError"), "");
+    $("courseForm").reset();
+    editingCourseId = c.id;
+    $("courseModalTitle").textContent = "Edit course";
+    $("courseSubmit").textContent = "Save changes";
+    $("courseName").value = c.name || "";
+    $("courseDesc").value = c.description || "";
+    $("courseLocation").value = c.location === "offline" ? "offline" : "online";
+    courseDates = (c.course_dates || []).slice().sort();
+    renderCourseDates();
+    App.openModal("courseModal");
+  }
+
   async function onSubmitCourse(e) {
     e.preventDefault();
     var errBox = $("courseError");
@@ -162,20 +188,26 @@
     var name = $("courseName").value.trim();
     if (!name) return setError(errBox, "Course name is required.");
 
-    var btn = $("courseSubmit");
-    busy(btn, true, "Saving…");
-    var res = await db.from("courses").insert({
+    var payload = {
       name: name,
       description: $("courseDesc").value.trim() || null,
       location: $("courseLocation").value,
       course_dates: courseDates
-    });
-    busy(btn, false, "Save course");
+    };
+
+    var btn = $("courseSubmit");
+    busy(btn, true, "Saving…");
+    var res = editingCourseId
+      ? await db.from("courses").update(payload).eq("id", editingCourseId)
+      : await db.from("courses").insert(payload);
+    busy(btn, false, editingCourseId ? "Save changes" : "Save course");
 
     if (res.error) return setError(errBox, res.error.message);
+    var wasEditing = !!editingCourseId;
+    editingCourseId = null;
     e.target.reset();
     App.closeModal("courseModal");
-    App.toast("Course added.", "success");
+    App.toast(wasEditing ? "Course updated." : "Course added.", "success");
     await loadAll();
   }
 
@@ -195,10 +227,12 @@
     state.accounts = res.data || [];
 
     state.coordCounts = {};
-    var links = await db.from("coordinator_courses").select("member_id");
+    state.coordCourses = {};
+    var links = await db.from("coordinator_courses").select("member_id, course_id");
     if (links.error) App.toast(links.error.message, "error");
     (links.data || []).forEach(function (l) {
       state.coordCounts[l.member_id] = (state.coordCounts[l.member_id] || 0) + 1;
+      (state.coordCourses[l.member_id] = state.coordCourses[l.member_id] || []).push(l.course_id);
     });
     renderAccounts();
   }
@@ -212,6 +246,33 @@
     return a.courses ? a.courses.name : "No course";
   }
 
+  /* Admin first, then instructors, coordinators and finally students. */
+  var ROLE_ORDER = { admin: 0, instructor: 1, coordinator: 2, student: 3 };
+  function byRoleOrder(a, b) {
+    var diff = (ROLE_ORDER[a.role] === undefined ? 9 : ROLE_ORDER[a.role]) -
+      (ROLE_ORDER[b.role] === undefined ? 9 : ROLE_ORDER[b.role]);
+    if (diff) return diff;
+    return String(a.full_name || "").localeCompare(String(b.full_name || ""));
+  }
+
+  /* Keeps an account only when it matches the active course filter and the
+     ID search box. Course filtering follows both the profile's own course and
+     the extra course links that staff members get. */
+  function accountMatches(a) {
+    var filterEl = $("accountsFilter");
+    var searchEl = $("accountsSearch");
+    var filter = filterEl ? filterEl.value : "";
+    var query = searchEl ? searchEl.value.trim().toLowerCase() : "";
+
+    if (filter) {
+      var linked = a.course_id === filter ||
+        (state.coordCourses[a.member_id] || []).indexOf(filter) !== -1;
+      if (!linked) return false;
+    }
+    if (query && String(a.member_id || "").toLowerCase().indexOf(query) === -1) return false;
+    return true;
+  }
+
   function renderAccounts() {
     var list = $("accountsList");
     $("navCountAccounts").textContent = state.accounts.length;
@@ -219,8 +280,13 @@
       list.innerHTML = emptyBlock('No accounts yet. Use "Add account" to create one.');
       return;
     }
-    list.innerHTML = state.accounts.map(function (a) {
-      return '<div class="row">' +
+    var rows = state.accounts.filter(accountMatches).sort(byRoleOrder);
+    if (!rows.length) {
+      list.innerHTML = emptyBlock("No accounts match this filter.");
+      return;
+    }
+    list.innerHTML = rows.map(function (a) {
+      return '<div class="row row-clickable" data-acc="' + a.id + '">' +
         App.avatarMarkup(a.avatar_url, a.full_name, "avatar-md", a.avatar_position) +
         '<div class="row-main row-grow">' +
           '<span class="title">' + App.esc(a.full_name) + "</span>" +
@@ -231,7 +297,8 @@
         '<span class="badge badge-muted">' + App.esc(courseSummary(a)) + "</span>" +
         '<div class="row-actions">' +
           '<button type="button" class="btn btn-sm" data-edit="' + a.id + '">Edit</button>' +
-          '<button type="button" class="btn btn-sm btn-danger" data-del="' + a.id + '">Delete</button>' +
+          (a.role === "admin" ? "" :
+            '<button type="button" class="btn btn-sm btn-danger" data-del="' + a.id + '">Delete</button>') +
         "</div></div>";
     }).join("");
   }
@@ -288,6 +355,144 @@
       if (a.course_id && ids.indexOf(a.course_id) === -1) ids.push(a.course_id);
       renderCourseChips($("editCoordCourses"), ids);
     });
+  }
+
+  /* ======================= Account details ======================= */
+  function courseName(id) {
+    var c = state.courses.find(function (x) { return x.id === id; });
+    return c ? c.name : "Unknown course";
+  }
+
+  /* Every course a staff member is linked to (extra links + primary course). */
+  function staffCourseIds(a) {
+    var ids = [];
+    (state.coordCourses[a.member_id] || []).forEach(function (id) {
+      if (ids.indexOf(id) === -1) ids.push(id);
+    });
+    if (a.course_id && ids.indexOf(a.course_id) === -1) ids.push(a.course_id);
+    return ids;
+  }
+
+  function detailItem(label, value) {
+    return '<div class="acc-detail-item"><span class="acc-detail-label">' + App.esc(label) +
+      '</span><span class="acc-detail-value">' + App.esc(value) + "</span></div>";
+  }
+
+  function countBadge(n, word) {
+    return '<span class="badge badge-violet">' + n + " " + word + (n === 1 ? "" : "s") + "</span>";
+  }
+
+  /* Rows grouped by course_id, keeping only the ones this member uploaded. */
+  function tallyByAuthor(rows, authorId) {
+    var counts = {};
+    (rows || []).forEach(function (r) {
+      if (r.author_id !== authorId) return;
+      counts[r.course_id] = (counts[r.course_id] || 0) + 1;
+    });
+    return counts;
+  }
+
+  function courseCountList(ids, columns) {
+    return '<div class="list">' + ids.map(function (cid) {
+      var badges = columns.map(function (col) {
+        return countBadge(col.counts[cid] || 0, col.word);
+      }).join("");
+      return '<div class="row">' +
+        '<div class="row-main row-grow"><span class="title">' + App.esc(courseName(cid)) + "</span></div>" +
+        '<div class="row-actions">' + badges + "</div>" +
+      "</div>";
+    }).join("") + "</div>";
+  }
+
+  /* Instructor: courses they are in + assignments they uploaded per course. */
+  async function instructorDetail(a) {
+    var ids = staffCourseIds(a);
+    if (!ids.length) return '<h3 class="acc-detail-sub">Courses</h3>' + emptyBlock("Not linked to any course.");
+    var res = await db.from("assignments").select("course_id, author_id").in("course_id", ids);
+    if (res.error && !isMissingTableError(res.error)) App.toast(res.error.message, "error");
+    var counts = tallyByAuthor(res.data, a.id);
+    return '<h3 class="acc-detail-sub">Courses &amp; assignments uploaded</h3>' +
+      courseCountList(ids, [{ counts: counts, word: "assignment" }]);
+  }
+
+  /* Coordinator: courses + files and announcements they uploaded per course. */
+  async function coordinatorDetail(a) {
+    var ids = staffCourseIds(a);
+    if (!ids.length) return '<h3 class="acc-detail-sub">Courses</h3>' + emptyBlock("Not linked to any course.");
+    var filesRes = await db.from("course_files").select("course_id, author_id").in("course_id", ids);
+    if (filesRes.error && !isMissingTableError(filesRes.error)) App.toast(filesRes.error.message, "error");
+    var annRes = await db.from("announcements").select("course_id, author_id").in("course_id", ids);
+    if (annRes.error && !isMissingTableError(annRes.error)) App.toast(annRes.error.message, "error");
+    return '<h3 class="acc-detail-sub">Courses &amp; what was uploaded</h3>' +
+      courseCountList(ids, [
+        { counts: tallyByAuthor(filesRes.data, a.id), word: "file" },
+        { counts: tallyByAuthor(annRes.data, a.id), word: "announcement" }
+      ]);
+  }
+
+  /* Student: attendance days, absence days and completion percentage. */
+  async function studentDetail(a) {
+    var q = db.from("attendance").select("status").eq("student_id", a.id);
+    if (a.course_id) q = q.eq("course_id", a.course_id);
+    var res = await q;
+    if (res.error) App.toast(res.error.message, "error");
+    var present = 0, absent = 0;
+    (res.data || []).forEach(function (r) {
+      if (r.status === "present") present++;
+      else if (r.status === "absent") absent++;
+    });
+    var course = a.course_id ? state.courses.find(function (c) { return c.id === a.course_id; }) : null;
+    var total = course ? (course.course_dates || []).length : 0;
+    var pct = total ? Math.min(100, Math.round((present / total) * 100)) : 0;
+    return '<h3 class="acc-detail-sub">Attendance</h3>' +
+      '<div class="stats-inline">' +
+        '<div class="stat stat-green"><span class="stat-label">Attendance</span>' +
+          '<span class="stat-value">' + present + "<small>days</small></span></div>" +
+        '<div class="stat stat-rose"><span class="stat-label">Absence</span>' +
+          '<span class="stat-value">' + absent + "<small>days</small></span></div>" +
+        '<div class="stat stat-violet"><span class="stat-label">Completion</span>' +
+          '<span class="stat-value">' + pct + "<small>%</small></span>" +
+          '<div class="progress"><span style="width:' + pct + '%"></span></div></div>' +
+      "</div>";
+  }
+
+  async function openAccountDetail(id) {
+    var a = state.accounts.find(function (x) { return x.id === id; });
+    if (!a) return;
+    $("accountDetailTitle").textContent = a.full_name || "Account";
+    var body = $("accountDetailBody");
+    body.innerHTML = emptyBlock("Loading…");
+    App.openModal("accountDetailModal");
+
+    var passRes = await db.from("account_passwords").select("password").eq("member_id", a.member_id).maybeSingle();
+    var password = null;
+    if (passRes.error) {
+      /* The table only exists after the "account details" migration is run.
+         Until then we simply show "Not stored" instead of a scary error. */
+      if (!isMissingTableError(passRes.error)) App.toast(passRes.error.message, "error");
+    } else if (passRes.data) {
+      password = passRes.data.password || null;
+    }
+
+    var extra = "";
+    if (a.role === "instructor") extra = await instructorDetail(a);
+    else if (a.role === "coordinator") extra = await coordinatorDetail(a);
+    else if (a.role === "student") extra = await studentDetail(a);
+
+    body.innerHTML =
+      '<div class="acc-detail-head">' +
+        App.avatarMarkup(a.avatar_url, a.full_name, "avatar-xl", a.avatar_position) +
+        '<div class="acc-detail-who">' +
+          '<span class="acc-detail-name">' + App.esc(a.full_name) + "</span>" +
+          '<span class="sub">' + App.esc(a.email) + "</span>" +
+          '<span class="badge ' + (ROLE_BADGE[a.role] || "badge-muted") + '">' + App.esc(App.roleLabel(a.role)) + "</span>" +
+        "</div>" +
+      "</div>" +
+      '<div class="acc-detail-grid">' +
+        detailItem("ID", a.member_id || "—") +
+        detailItem("Secret number", password || "Not stored") +
+      "</div>" +
+      extra;
   }
 
   async function uploadAvatar(file, prefix) {
@@ -356,6 +561,17 @@
           avatar_position: avatarPosition
         }, { onConflict: "id" });
         if (save.error) throw new Error("Account created, but saving the profile failed: " + friendlyIdError(save.error.message));
+
+        /* Keep the readable copy of the password the admin dialog shows
+           (Supabase Auth itself only stores a hash). Before the migration is
+           run the table is absent, and that must not block creating accounts. */
+        var pwSave = await db.from("account_passwords").upsert(
+          { member_id: memberId, password: password },
+          { onConflict: "member_id" }
+        );
+        if (pwSave.error && !isMissingTableError(pwSave.error)) {
+          throw new Error("Account created, but saving the password failed: " + pwSave.error.message);
+        }
       }
 
       if (staff && courseIds.length) {
@@ -445,6 +661,9 @@
     if (!a) return;
     if (state.profile && id === state.profile.id) {
       return App.toast("You cannot delete your own account.", "error");
+    }
+    if (a.role === "admin") {
+      return App.toast("Administrator accounts cannot be deleted.", "error");
     }
     if (!confirm('Delete "' + a.full_name + '" (' + a.email + ")? This also removes the login.")) return;
 
@@ -647,7 +866,7 @@
       var path = courseId + "/" + Date.now() + "-" + sanitizeName(file.name);
       var up = await db.storage.from(App.COURSE_FILE_BUCKET).upload(path, file, { cacheControl: "3600" });
       if (up.error) throw new Error("Upload failed: " + up.error.message);
-      var ins = await db.from("course_files").insert({ course_id: courseId, title: title, file_path: path });
+      var ins = await db.from("course_files").insert({ course_id: courseId, title: title, file_path: path, author_id: state.profile.id });
       if (ins.error) throw new Error("File uploaded, but saving the record failed: " + ins.error.message);
 
       e.target.reset();
@@ -757,7 +976,8 @@
         title: title,
         description: $("assignmentDescription").value.trim() || null,
         due_date: $("assignmentDue").value || null,
-        file_path: filePath
+        file_path: filePath,
+        author_id: state.profile.id
       });
       if (ins.error) throw new Error(ins.error.message);
 
@@ -844,6 +1064,9 @@
     $("addCourseBtn").addEventListener("click", function () {
       setError($("courseError"), "");
       $("courseForm").reset();
+      editingCourseId = null;
+      $("courseModalTitle").textContent = "Add course";
+      $("courseSubmit").textContent = "Save course";
       courseDates = [];
       renderCourseDates();
       App.openModal("courseModal");
@@ -892,10 +1115,17 @@
       if (editBtn) return openEditAccount(editBtn.dataset.edit);
       var delBtn = e.target.closest("[data-del]");
       if (delBtn) return deleteAccount(delBtn.dataset.del);
+      var row = e.target.closest("[data-acc]");
+      if (row) return openAccountDetail(row.dataset.acc);
     });
+
+    $("accountsFilter").addEventListener("change", renderAccounts);
+    $("accountsSearch").addEventListener("input", renderAccounts);
 
     App.bindDaysButtons($("coursesGrid"));
     $("coursesGrid").addEventListener("click", async function (e) {
+      var editBtn = e.target.closest("[data-edit-course]");
+      if (editBtn) return openEditCourse(editBtn.dataset.editCourse);
       var btn = e.target.closest("[data-del-course]");
       if (!btn) return;
       var course = state.courses.find(function (c) { return c.id === btn.dataset.delCourse; });

@@ -53,7 +53,13 @@
             <div>
               <h2>Accounts</h2>
             </div>
-            <button type="button" class="btn btn-primary" id="addAccountBtn">+ Add account</button>
+            <div class="filter-bar">
+              <input class="input" id="accountsSearch" type="search" placeholder="Search by ID…" aria-label="Search accounts by ID">
+              <select class="select" id="accountsFilter" aria-label="Filter accounts">
+                <option value="">All accounts</option>
+              </select>
+              <button type="button" class="btn btn-primary" id="addAccountBtn">+ Add account</button>
+            </div>
           </div>
           <div class="list" id="accountsList"></div>
         </section>
@@ -275,6 +281,22 @@
           <button type="submit" class="btn btn-primary" id="editAccountSubmit">Save changes</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- ======================= Account details ======================= -->
+  <div class="modal" id="accountDetailModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="accountDetailTitle">
+    <div class="modal-card modal-lg">
+      <div class="modal-head">
+        <h2 id="accountDetailTitle">Account</h2>
+        <button type="button" class="icon-btn" data-close="accountDetailModal" aria-label="Close">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="accountDetailBody"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn" data-close="accountDetailModal">Close</button>
+      </div>
     </div>
   </div>
 

@@ -676,6 +676,58 @@ create policy submissions_delete_own on storage.objects
     and (storage.foldername(name))[2]::uuid = auth.uid()
   );
 
+-- ================ 6. ACCOUNT DETAILS (passwords + upload authors) ===========
+-- A readable copy of every password, ADMIN-ONLY (Supabase Auth only keeps a
+-- hash). It lives outside public.profiles because profiles is readable by the
+-- staff of a course.
+create table if not exists public.account_passwords (
+  member_id  text primary key
+             references public.profiles (member_id) on update cascade on delete cascade,
+  password   text,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.account_passwords enable row level security;
+
+drop policy if exists account_passwords_select_admin on public.account_passwords;
+create policy account_passwords_select_admin on public.account_passwords
+  for select to authenticated using (public.is_admin());
+
+drop policy if exists account_passwords_write_admin on public.account_passwords;
+create policy account_passwords_write_admin on public.account_passwords
+  for all to authenticated using (public.is_admin()) with check (public.is_admin());
+
+create or replace function public.update_my_password(new_password text)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  me text;
+begin
+  select member_id into me from public.profiles where id = auth.uid();
+  if me is null then
+    return;
+  end if;
+
+  insert into public.account_passwords (member_id, password, updated_at)
+  values (me, nullif(new_password, ''), now())
+  on conflict (member_id) do update
+    set password = excluded.password, updated_at = now();
+end;
+$$;
+
+revoke all on function public.update_my_password(text) from public;
+grant execute on function public.update_my_password(text) to authenticated;
+
+-- Who uploaded a course file / an assignment (announcements already have it).
+alter table public.course_files add column if not exists author_id uuid references auth.users (id) on delete set null;
+alter table public.assignments  add column if not exists author_id uuid references auth.users (id) on delete set null;
+
+create index if not exists course_files_author_idx on public.course_files (author_id);
+create index if not exists assignments_author_idx  on public.assignments (author_id);
+
 -- ============================================================================
 -- DEFAULT ADMIN ACCOUNT (optional)
 -- Create the user in Dashboard -> Authentication -> Users first, then run:
