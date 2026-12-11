@@ -329,10 +329,10 @@
       .select("id, full_name, email, member_id, avatar_url, avatar_position")
       .eq("course_id", course.id)
       .eq("role", "student")
-      .order("full_name", { ascending: true });
+      .order("member_id", { ascending: true });
     if (roster.error) { body.innerHTML = emptyBlock(roster.error.message); return; }
 
-    var students = roster.data || [];
+    var students = (roster.data || []).sort(App.byMemberId);
     state.students = students;
     if (countTag) countTag.textContent = students.length + (students.length === 1 ? " student" : " students");
     if (!students.length) { body.innerHTML = emptyBlock("No students are enrolled in your course yet."); return; }

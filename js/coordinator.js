@@ -122,9 +122,9 @@
       .select("id, full_name, email, member_id, avatar_url, avatar_position")
       .eq("role", "student")
       .eq("course_id", courseId)
-      .order("full_name", { ascending: true });
+      .order("member_id", { ascending: true });
     if (students.error) { list.innerHTML = emptyBlock(students.error.message); return; }
-    state.students = students.data || [];
+    state.students = (students.data || []).sort(App.byMemberId);
 
     var existing = await db.from("attendance")
       .select("student_id, status")

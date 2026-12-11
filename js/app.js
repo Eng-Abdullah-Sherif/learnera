@@ -71,6 +71,16 @@
     return ROLE_LABELS[role] || "Member";
   }
 
+  /* Comparator that orders people by their hand-typed ID (member_id). Numeric
+     IDs (e.g. 9 before 10) sort numerically, everything else alphabetically. */
+  function byMemberId(a, b) {
+    var x = String((a && a.member_id) || "");
+    var y = String((b && b.member_id) || "");
+    var nx = Number(x), ny = Number(y);
+    if (x !== "" && y !== "" && !isNaN(nx) && !isNaN(ny)) return nx - ny;
+    return x.localeCompare(y);
+  }
+
   function fmtDate(value) {
     if (!value) return "-";
     var d = new Date(value);
@@ -702,6 +712,7 @@
     esc: esc,
     initials: initials,
     roleLabel: roleLabel,
+    byMemberId: byMemberId,
     fmtDate: fmtDate,
     dateLabel: dateLabel,
     datesLabel: datesLabel,

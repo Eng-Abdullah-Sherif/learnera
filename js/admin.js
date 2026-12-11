@@ -246,13 +246,14 @@
     return a.courses ? a.courses.name : "No course";
   }
 
-  /* Admin first, then instructors, coordinators and finally students. */
+  /* Admin first, then instructors, coordinators and finally students;
+     inside each group the accounts follow their ID order. */
   var ROLE_ORDER = { admin: 0, instructor: 1, coordinator: 2, student: 3 };
   function byRoleOrder(a, b) {
     var diff = (ROLE_ORDER[a.role] === undefined ? 9 : ROLE_ORDER[a.role]) -
       (ROLE_ORDER[b.role] === undefined ? 9 : ROLE_ORDER[b.role]);
     if (diff) return diff;
-    return String(a.full_name || "").localeCompare(String(b.full_name || ""));
+    return App.byMemberId(a, b);
   }
 
   /* Keeps an account only when it matches the active course filter and the
@@ -726,10 +727,10 @@
     sel.innerHTML = '<option value="">Loading…</option>';
 
     var res = await db.from("profiles")
-      .select("id, full_name, email")
+      .select("id, full_name, email, member_id")
       .eq("role", "student")
       .eq("course_id", courseId)
-      .order("full_name", { ascending: true });
+      .order("member_id", { ascending: true });
 
     if (res.error) {
       sel.innerHTML = '<option value="">Could not load students</option>';
@@ -741,11 +742,12 @@
       hint.textContent = "Add a student to this course first.";
       return;
     }
-    sel.innerHTML = '<option value="">Select a student…</option>' + res.data.map(function (s) {
+    var list = res.data.slice().sort(App.byMemberId);
+    sel.innerHTML = '<option value="">Select a student…</option>' + list.map(function (s) {
       return '<option value="' + s.id + '">' + App.esc(s.full_name) + " — " + App.esc(s.email) + "</option>";
     }).join("");
     sel.disabled = false;
-    hint.textContent = res.data.length + " student(s) in this course.";
+    hint.textContent = list.length + " student(s) in this course.";
   }
 
   async function onSubmitCertificate(e) {
