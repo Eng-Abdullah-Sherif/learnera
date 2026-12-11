@@ -725,8 +725,13 @@
      picks one of the courses available to them (an administrator sees them
      all). Files can be opened, but nothing can be submitted from here. */
   var svCourses = [];
+  var svAssignments = [];
 
   function svEmpty(text) { return '<div class="empty">' + esc(text) + "</div>"; }
+  function svCurrentCourseId() {
+    var sel = document.getElementById("svCourse");
+    return sel ? sel.value : "";
+  }
 
   function svFileRow(f) {
     return '<div class="row">' +
@@ -743,7 +748,7 @@
     var actions = a.file_path
       ? '<button type="button" class="btn btn-sm" data-download-file="' + esc(a.file_path) + '">Attachment</button>'
       : "";
-    return '<div class="row" style="flex-direction:column;align-items:stretch;gap:8px">' +
+    return '<div class="row row-clickable" data-assignment-id="' + esc(a.id) + '" style="flex-direction:column;align-items:stretch;gap:8px">' +
       '<div class="row">' +
         '<div class="row-main row-grow">' +
           '<span class="title">' + esc(a.title) + "</span>" +
@@ -751,7 +756,6 @@
         "</div>" +
         '<div class="row-actions">' + actions + "</div>" +
       "</div>" +
-      (a.description ? '<p class="muted" style="font-size:.86rem">' + esc(a.description) + "</p>" : "") +
     "</div>";
   }
 
@@ -776,6 +780,142 @@
     btn.textContent = label;
     if (res.error) return toast("Could not open the file: " + res.error.message, "error");
     window.open(res.data.signedUrl, "_blank", "noopener");
+  }
+
+  /* --- Assignment detail popup -------------------------------------------- */
+  /* A shared, read-only popup that shows one assignment in full. The modal is
+     created on demand and appended to <body>, so every dashboard that lists
+     assignments gets the same behaviour without carrying its own markup. */
+  var ASSIGNMENT_MODAL_ID = "assignmentDetailModal";
+  /* Context of the assignment currently shown, used by the "View students" button. */
+  var rosterCtx = null;
+
+  function assignmentModalEl() {
+    var m = document.getElementById(ASSIGNMENT_MODAL_ID);
+    if (m) return m;
+    m = document.createElement("div");
+    m.className = "modal";
+    m.id = ASSIGNMENT_MODAL_ID;
+    m.setAttribute("aria-hidden", "true");
+    m.setAttribute("role", "dialog");
+    m.setAttribute("aria-modal", "true");
+    m.setAttribute("aria-labelledby", "assignmentDetailTitle");
+    m.innerHTML =
+      '<div class="modal-card">' +
+        '<div class="modal-head">' +
+          '<h2 id="assignmentDetailTitle">Assignment</h2>' +
+          '<button type="button" class="icon-btn" data-close="' + ASSIGNMENT_MODAL_ID + '" aria-label="Close">' +
+            '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>' +
+          "</button>" +
+        "</div>" +
+        '<div class="modal-body" id="assignmentDetailBody"></div>' +
+        '<div class="modal-foot"><button type="button" class="btn" data-close="' + ASSIGNMENT_MODAL_ID + '">Close</button></div>' +
+      "</div>";
+    document.body.appendChild(m);
+    m.addEventListener("click", function (e) {
+      var dl = e.target.closest("[data-download-file]");
+      if (dl) { assignmentDownload(dl.dataset.downloadFile, dl); return; }
+      var rosterBtn = e.target.closest("#showRosterBtn");
+      if (rosterBtn && rosterCtx) {
+        var box = document.getElementById("assignmentRoster");
+        if (box && box.innerHTML.trim()) {
+          box.innerHTML = "";
+          rosterBtn.textContent = "View students";
+        } else {
+          rosterBtn.textContent = "Hide students";
+          loadAssignmentRoster(rosterCtx.assignment, rosterCtx.courseId);
+        }
+      }
+    });
+    return m;
+  }
+
+  async function assignmentDownload(path, btn) {
+    var label = btn.textContent;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>';
+    var res = await db.storage.from(COURSE_FILE_BUCKET).createSignedUrl(path, 300);
+    btn.disabled = false;
+    btn.textContent = label;
+    if (res.error) return toast("Could not open the file: " + res.error.message, "error");
+    window.open(res.data.signedUrl, "_blank", "noopener");
+  }
+
+  /* `a` is an assignment row ({ id, title, description, due_date, created_at, file_path }).
+     With opts.showRoster and opts.courseId the popup gains a button that lists
+     the course's students, each name coloured by their submission state. */
+  function openAssignmentDetail(a, opts) {
+    if (!a) return;
+    opts = opts || {};
+    var withRoster = !!(opts.showRoster && opts.courseId);
+    rosterCtx = withRoster ? { assignment: a, courseId: opts.courseId } : null;
+    var m = assignmentModalEl();
+    m.querySelector("#assignmentDetailTitle").textContent = a.title || "Assignment";
+    m.querySelector("#assignmentDetailBody").innerHTML =
+      '<div class="detail-meta">' +
+        '<span class="badge badge-violet">' + esc(a.due_date ? "Due " + fmtDate(a.due_date) : "No due date") + "</span>" +
+        (a.created_at ? '<span class="badge badge-muted">Created ' + esc(fmtDate(a.created_at)) + "</span>" : "") +
+      "</div>" +
+      '<p class="detail-text">' +
+        (a.description ? esc(a.description).replace(/\n/g, "<br>") : '<span class="muted">No description provided.</span>') +
+      "</p>" +
+      '<div class="detail-foot">' +
+        (a.file_path
+          ? '<button type="button" class="btn btn-sm" data-download-file="' + esc(a.file_path) + '">Download attachment</button>'
+          : "") +
+        (withRoster ? '<button type="button" class="btn btn-sm" id="showRosterBtn">View students</button>' : "") +
+      "</div>" +
+      '<div id="assignmentRoster"></div>';
+    openModal(ASSIGNMENT_MODAL_ID);
+  }
+
+  /* Lists the course's students with a colour per submission state:
+     green = submitted in time, blue = submitted after the due date,
+     red = overdue and missing, neutral = not submitted yet. */
+  async function loadAssignmentRoster(a, courseId) {
+    var host = document.getElementById("assignmentRoster");
+    if (!host) return;
+    host.innerHTML = '<p class="muted">Loading students…</p>';
+
+    var studentsRes = await db.from("profiles")
+      .select("id, full_name, email, member_id")
+      .eq("role", "student")
+      .eq("course_id", courseId)
+      .order("member_id", { ascending: true });
+    if (studentsRes.error) { host.innerHTML = '<p class="muted">' + esc(studentsRes.error.message) + "</p>"; return; }
+    var students = (studentsRes.data || []).sort(byMemberId);
+    if (!students.length) { host.innerHTML = '<h3 class="acc-detail-sub">Students</h3><p class="muted">No students are enrolled in this course yet.</p>'; return; }
+
+    var subsRes = await db.from("assignment_submissions")
+      .select("student_id, submitted_at")
+      .eq("assignment_id", a.id);
+    var submitted = {};
+    (subsRes.data || []).forEach(function (r) { submitted[r.student_id] = r.submitted_at; });
+
+    var dueEnd = a.due_date ? new Date(String(a.due_date) + "T23:59:59") : null;
+    var now = new Date();
+    var done = 0;
+
+    var items = students.map(function (s) {
+      var name = s.full_name || s.email || "Student";
+      var at = submitted[s.id];
+      var cls, status;
+      if (at) {
+        done += 1;
+        if (dueEnd && new Date(at) > dueEnd) { cls = "is-late"; status = "Submitted late · " + fmtDate(at); }
+        else { cls = "is-submitted"; status = "Submitted · " + fmtDate(at); }
+      } else if (dueEnd && now > dueEnd) {
+        cls = "is-missing"; status = "Overdue · not submitted";
+      } else {
+        cls = "is-pending"; status = "Not submitted";
+      }
+      return '<li class="subs-roster-item ' + cls + '">' +
+        '<span class="subs-roster-name">' + esc(name) + "</span>" +
+        '<span class="subs-roster-status">' + esc(status) + "</span></li>";
+    }).join("");
+
+    host.innerHTML = '<h3 class="acc-detail-sub">Students (' + done + "/" + students.length + " submitted)</h3>" +
+      '<ul class="subs-roster">' + items + "</ul>";
   }
 
   async function svLoad() {
@@ -816,6 +956,7 @@
       : '<div class="list">' + files.map(svFileRow).join("") + "</div>";
 
     var assign = assignRes.data || [];
+    svAssignments = assign;
     assignBody.innerHTML = assignRes.error ? svEmpty(assignRes.error.message)
       : !assign.length ? svEmpty("No assignments yet.")
       : '<div class="list">' + assign.map(svAssignRow).join("") + "</div>";
@@ -851,7 +992,12 @@
       document.getElementById("svCourse").addEventListener("change", svLoad);
       host.addEventListener("click", function (e) {
         var dl = e.target.closest("[data-download-file]");
-        if (dl) svDownload(dl.dataset.downloadFile, dl);
+        if (dl) return svDownload(dl.dataset.downloadFile, dl);
+        var row = e.target.closest("[data-assignment-id]");
+        if (row) {
+          var a = svAssignments.find(function (x) { return x.id === row.dataset.assignmentId; });
+          if (a) openAssignmentDetail(a, { courseId: svCurrentCourseId(), showRoster: true });
+        }
       });
     }
 
@@ -939,6 +1085,7 @@
     renderTopbar: renderTopbar,
     setNotifications: setNotifications,
     mountStudentView: mountStudentView,
+    openAssignmentDetail: openAssignmentDetail,
     openSettings: openSettings,
     requireAuth: requireAuth,
     configWarning: configWarning

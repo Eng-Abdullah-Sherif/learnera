@@ -950,7 +950,7 @@
       }
       actions += '<button type="button" class="btn btn-sm" data-subs="' + a.id + '">Submissions (' + count + ")</button>";
       actions += '<button type="button" class="btn btn-sm btn-danger" data-del-assignment="' + a.id + '">Delete</button>';
-      return '<div class="row" style="flex-direction:column;align-items:stretch;gap:10px">' +
+      return '<div class="row row-clickable" data-assignment-id="' + App.esc(a.id) + '" style="flex-direction:column;align-items:stretch;gap:10px">' +
         '<div class="row">' +
           '<div class="row-main row-grow">' +
             '<span class="title">' + App.esc(a.title) + "</span>" +
@@ -958,7 +958,6 @@
           "</div>" +
           '<div class="row-actions">' + actions + "</div>" +
         "</div>" +
-        (a.description ? '<p class="muted" style="font-size:.86rem">' + App.esc(a.description) + "</p>" : "") +
       "</div>";
     }).join("");
   }
@@ -1199,6 +1198,11 @@
       if (subs) return openSubmissions(subs.dataset.subs);
       var del = e.target.closest("[data-del-assignment]");
       if (del) return deleteAssignment(del.dataset.delAssignment);
+      var row = e.target.closest("[data-assignment-id]");
+      if (row) {
+        var a = state.assignments.find(function (x) { return x.id === row.dataset.assignmentId; });
+        if (a) App.openAssignmentDetail(a, { courseId: $("assignmentsCourse").value, showRoster: true });
+      }
     });
     $("submissionsBody").addEventListener("click", function (e) {
       var dl = e.target.closest("[data-download-submission]");

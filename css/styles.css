@@ -1367,6 +1367,43 @@ button.hero-course:hover { background: var(--surface-2); border-color: var(--bor
 .att-cell.is-absent { background: rgba(251, 113, 133, 0.32); }
 .att-cell.is-none { background: transparent; }
 
+/* Student popup card (coordinator/instructor tables) */
+.stu-card { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
+.stu-card-info { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.stu-card-info .sub { color: var(--muted); font-size: 0.82rem; }
+.stu-assign { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.stu-assign li {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px 14px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+.stu-assign .title { font-weight: 600; }
+
+/* Assignment detail popup */
+.detail-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.detail-text { font-size: 0.92rem; line-height: 1.65; white-space: pre-line; }
+.detail-foot { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+
+/* Student roster inside the assignment popup, colour-coded by submission state:
+   green = on time, blue = late, red = overdue and missing, neutral = pending. */
+.subs-roster { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.subs-roster-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+.subs-roster-name { font-weight: 600; }
+.subs-roster-status { font-size: 0.78rem; color: var(--muted); white-space: nowrap; }
+.subs-roster-item.is-submitted { border-color: rgba(52, 211, 153, 0.4); }
+.subs-roster-item.is-submitted .subs-roster-name { color: var(--green); }
+.subs-roster-item.is-late { border-color: rgba(96, 165, 250, 0.4); }
+.subs-roster-item.is-late .subs-roster-name { color: #60a5fa; }
+.subs-roster-item.is-late .subs-roster-status { color: #93c5fd; }
+.subs-roster-item.is-missing { border-color: rgba(251, 113, 133, 0.4); }
+.subs-roster-item.is-missing .subs-roster-name { color: var(--rose); }
+.subs-roster-item.is-missing .subs-roster-status { color: var(--rose); }
+.subs-roster-item.is-pending .subs-roster-name { color: var(--muted); }
+
 /* --- Reduced motion ------------------------------------------------------ */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

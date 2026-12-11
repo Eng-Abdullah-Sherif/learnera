@@ -245,10 +245,9 @@
           : "";
       }
 
-      return '<div class="row assign-item">' +
+      return '<div class="row assign-item row-clickable" data-assignment-id="' + App.esc(a.id) + '">' +
         '<div class="assign-head">' +
           '<span class="title">' + App.esc(a.title) + "</span>" +
-          (a.description ? '<span class="sub">' + App.esc(a.description) + "</span>" : "") +
         "</div>" +
         '<div class="assign-line">' + actions + status + "</div>" +
         (grade || feedback ? '<div class="assign-grade">' + grade + feedback + "</div>" : "") +
@@ -257,6 +256,13 @@
     }).join("") + "</div>";
 
     bindDownloads(body);
+    body.querySelectorAll("[data-assignment-id]").forEach(function (card) {
+      card.addEventListener("click", function (e) {
+        if (e.target.closest("button,a")) return; /* keep the action buttons usable */
+        var a = rows.find(function (x) { return x.id === card.dataset.assignmentId; });
+        if (a) App.openAssignmentDetail(a);
+      });
+    });
     body.querySelectorAll("[data-submit]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         pendingAssignmentId = btn.dataset.submit;

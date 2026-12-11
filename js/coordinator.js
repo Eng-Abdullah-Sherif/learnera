@@ -16,7 +16,14 @@
     students: [],
     attendance: {},   /* studentId -> "present" | "absent" */
     files: [],
-    announcements: []
+    announcements: [],
+    /* Data behind the students table, kept so a clicked row opens at once. */
+    tableStudents: [],
+    tableDates: [],
+    tableMarks: {},       /* studentId|sessionDate -> "present" | "absent" */
+    tableCourseId: "",
+    tableAssignments: [], /* assignments of the shown course */
+    tableSubmitted: {}    /* studentId -> { assignmentId: true } */
   };
 
   function emptyBlock(text) { return '<div class="empty">' + App.esc(text) + "</div>"; }
@@ -234,6 +241,30 @@
     var marks = {};
     (attRes.data || []).forEach(function (r) { marks[r.student_id + "|" + r.session_date] = r.status; });
 
+    /* Assignments of the course and which students already turned them in, so a
+       clicked row shows the submission state without another round trip. */
+    var assignRes = await db.from("assignments")
+      .select("id, title")
+      .eq("course_id", courseId)
+      .order("created_at", { ascending: true });
+    var assignments = assignRes.data || [];
+    var submitted = {};
+    if (assignments.length) {
+      var subsRes = await db.from("assignment_submissions")
+        .select("student_id, assignment_id")
+        .in("assignment_id", assignments.map(function (a) { return a.id; }));
+      (subsRes.data || []).forEach(function (r) {
+        (submitted[r.student_id] || (submitted[r.student_id] = {}))[r.assignment_id] = true;
+      });
+    }
+
+    state.tableStudents = students;
+    state.tableDates = dates;
+    state.tableMarks = marks;
+    state.tableCourseId = courseId;
+    state.tableAssignments = assignments;
+    state.tableSubmitted = submitted;
+
     var head = '<tr><th class="att-th-name">Student</th>' + dates.map(function (d) {
       return '<th class="att-th-date">' + App.esc(App.dateLabel(d)) + "</th>";
     }).join("") + "</tr>";
@@ -245,7 +276,7 @@
         return '<td class="att-cell ' + cls + '"></td>';
       }).join("");
       var wa = waLink(s.whatsapp);
-      return '<tr><td class="att-name">' +
+      return '<tr class="row-clickable" data-student-id="' + s.id + '"><td class="att-name">' +
         '<span class="att-name-row">' +
           '<span class="title">' + App.esc(s.full_name || s.email || "Student") + "</span>" +
           (wa ? '<a class="btn btn-sm wa-btn" href="' + App.esc(wa) + '" target="_blank" rel="noopener">WhatsApp</a>' : "") +
@@ -256,6 +287,63 @@
 
     wrap.innerHTML = '<div class="att-table-scroll"><table class="att-table"><thead>' + head +
       "</thead><tbody>" + body + "</tbody></table></div>";
+  }
+
+  /* Opens the popup card of one student with the photo, the attendance and
+     absence day counts, the completion rate and the assignment submission
+     state. It reads the data already gathered for the table, so it opens at
+     once without another round trip to the database. */
+  function openStudentCard(id) {
+    var student = state.tableStudents.find(function (s) { return s.id === id; });
+    if (!student) return;
+    var name = student.full_name || student.email || "Student";
+    var dates = state.tableDates || [];
+
+    var present = 0;
+    var absent = 0;
+    dates.forEach(function (d) {
+      var st = state.tableMarks[student.id + "|" + d];
+      if (st === "present") present += 1;
+      else if (st === "absent") absent += 1;
+    });
+    var total = dates.length;
+    var pct = total ? Math.min(100, Math.round((present / total) * 100)) : 0;
+
+    var subs = state.tableSubmitted[student.id] || {};
+    var done = state.tableAssignments.filter(function (a) { return subs[a.id]; }).length;
+    var assignments = state.tableAssignments.length
+      ? '<ul class="stu-assign">' + state.tableAssignments.map(function (a) {
+          var ok = !!subs[a.id];
+          return '<li><span class="title">' + App.esc(a.title) + "</span>" +
+            '<span class="badge ' + (ok ? "badge-green" : "badge-rose") + '">' +
+            (ok ? "Submitted" : "Not submitted") + "</span></li>";
+        }).join("") + "</ul>"
+      : '<p class="muted">No assignments for this course yet.</p>';
+
+    var wa = waLink(student.whatsapp);
+
+    $("studentModalBody").innerHTML =
+      '<div class="stu-card">' +
+        App.avatarMarkup(student.avatar_url, name, "avatar-xl", student.avatar_position) +
+        '<div class="stu-card-info">' +
+          '<h3>' + App.esc(name) + "</h3>" +
+          '<span class="sub">ID: ' + App.esc(student.member_id || "—") + "</span>" +
+          (wa ? '<a class="btn btn-sm wa-btn" href="' + App.esc(wa) + '" target="_blank" rel="noopener">WhatsApp</a>' : "") +
+        "</div>" +
+      "</div>" +
+      '<div class="stats-inline">' +
+        '<div class="stat stat-green"><span class="stat-label">Attendance</span>' +
+          '<span class="stat-value">' + present + "<small>days</small></span></div>" +
+        '<div class="stat stat-rose"><span class="stat-label">Absence</span>' +
+          '<span class="stat-value">' + absent + "<small>days</small></span></div>" +
+        '<div class="stat stat-violet"><span class="stat-label">Completion</span>' +
+          '<span class="stat-value">' + pct + "<small>%</small></span>" +
+          '<div class="progress"><span style="width:' + pct + '%"></span></div></div>' +
+      "</div>" +
+      '<h3 class="acc-detail-sub">Assignments (' + done + "/" + state.tableAssignments.length + ")</h3>" +
+      assignments;
+
+    App.openModal("studentModal");
   }
 
   /* ======================= Course files ======================= */
@@ -429,6 +517,11 @@
     $("attDate").addEventListener("change", loadAttendance);
     $("attSaveBtn").addEventListener("click", saveAttendance);
     $("studentsCourse").addEventListener("change", loadStudentsTable);
+    $("studentsTableWrap").addEventListener("click", function (e) {
+      if (e.target.closest(".wa-btn")) return; /* keep the WhatsApp link usable */
+      var row = e.target.closest("[data-student-id]");
+      if (row) openStudentCard(row.dataset.studentId);
+    });
     $("attList").addEventListener("click", function (e) {
       var btn = e.target.closest("[data-mark]");
       if (!btn) return;
