@@ -380,6 +380,7 @@
       '<header class="topbar"><div class="topbar-inner">' +
         '<a class="topbar-brand" href="' + home + '">' +
           '<img class="topbar-logo" src="assets/learn-era-brand.png" alt="LearnEra">' +
+          '<span class="brand-name"><span class="brand-name-accent">L</span>earn<span class="brand-name-accent">E</span>ra</span>' +
         "</a>" +
         '<div class="topbar-actions">' +
           '<div class="menu-anchor">' +

@@ -217,6 +217,16 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fo
   height: 42px;
   object-fit: contain;
 }
+/* Wordmark shown next to the brand mark. */
+.brand-name {
+  font-size: 1.08rem;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+}
+/* The leading "L" and the "E" of "Era" are tinted to match the brand mark. */
+.brand-name-accent {
+  color: #3b82f6;
+}
 .brand-mark {
   display: inline-flex;
   align-items: center;
