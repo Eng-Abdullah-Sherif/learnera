@@ -685,9 +685,14 @@
         document.getElementById("setPass1").value = "";
         document.getElementById("setPass2").value = "";
         setSettingsMessage("", "Password changed.");
-        /* Best effort: keep the admin-readable copy in sync (see
+        /* Keep the admin-readable copy in sync (see
            supabase/migration_account_details.sql). */
-        db.rpc("update_my_password", { new_password: p1 });
+        return db.rpc("update_my_password", { new_password: p1 });
+      })
+      .then(function (rpc) {
+        if (rpc && rpc.error) {
+          setSettingsMessage("", "Password changed, but the copy shown in the admin panel could not be updated.");
+        }
       })
       .catch(function (err) { setSettingsMessage(err.message, ""); })
       .finally(function () {
