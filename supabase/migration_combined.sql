@@ -65,6 +65,7 @@ create table if not exists public.profiles (
 -- columns introduced after the first release are added explicitly here.
 alter table public.profiles add column if not exists member_id text;
 alter table public.profiles add column if not exists avatar_position text not null default '50% 50%';
+alter table public.profiles add column if not exists whatsapp text;
 
 -- Give every pre-existing account an ID so the column can become required.
 update public.profiles
@@ -287,7 +288,7 @@ begin
     wanted_role := 'student';
   end if;
 
-  insert into public.profiles (id, full_name, email, role, course_id, avatar_url, avatar_position, member_id)
+  insert into public.profiles (id, full_name, email, role, course_id, avatar_url, avatar_position, member_id, whatsapp)
   values (
     new.id,
     coalesce(nullif(meta->>'full_name', ''), split_part(new.email, '@', 1)),
@@ -296,14 +297,16 @@ begin
     nullif(meta->>'course_id', '')::uuid,
     nullif(meta->>'avatar_url', ''),
     coalesce(nullif(meta->>'avatar_position', ''), '50% 50%'),
-    coalesce(nullif(meta->>'member_id', ''), 'USR-' || upper(substring(replace(new.id::text, '-', '') from 1 for 8)))
+    coalesce(nullif(meta->>'member_id', ''), 'USR-' || upper(substring(replace(new.id::text, '-', '') from 1 for 8))),
+    nullif(meta->>'whatsapp', '')
   )
   on conflict (id) do update
     set full_name  = excluded.full_name,
         email      = excluded.email,
         role       = excluded.role,
         course_id  = excluded.course_id,
-        avatar_url = coalesce(excluded.avatar_url, public.profiles.avatar_url);
+        avatar_url = coalesce(excluded.avatar_url, public.profiles.avatar_url),
+        whatsapp   = coalesce(excluded.whatsapp, public.profiles.whatsapp);
 
   return new;
 end;

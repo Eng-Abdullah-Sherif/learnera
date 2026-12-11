@@ -1,0 +1,416 @@
+{
+  "en": {
+    "title": "Privacy Policy",
+    "updated": "Last updated: December 11, 2026",
+    "sections": [
+      {
+        "heading": "1. Introduction",
+        "items": [
+          {
+            "type": "text",
+            "text": "LearnEra (\"we\", \"us\", \"our\") operates an online platform for learning in various fields. We respect your privacy and are committed to protecting your personal data in line with Egypt's Personal Data Protection Law No. 151 of 2020."
+          },
+          {
+            "type": "text",
+            "text": "This policy explains what data we collect, why we collect it, how we use and protect it, and what rights you have. By creating an account or signing in, you confirm that you have read and understood this policy."
+          }
+        ]
+      },
+      {
+        "heading": "2. Information We Collect",
+        "items": [
+          {
+            "type": "list",
+            "text": "Account information: your name, email address, and password. Passwords are stored in a protected (hashed) form and we cannot read them."
+          },
+          {
+            "type": "list",
+            "text": "Learning information: the courses you are enrolled in, your progress, and your results."
+          },
+          {
+            "type": "list",
+            "text": "Technical information: IP address, browser type, device type, and the date and time of access. This is collected automatically for security and troubleshooting."
+          },
+          {
+            "type": "list",
+            "text": "Communications: messages you send us, such as support requests sent to our contact email."
+          },
+          {
+            "type": "text",
+            "text": "We do not intentionally collect sensitive data (such as health data, religion, or payment card details) through the sign-in page. For paid courses, payments will be handled by third-party payment providers and we will not store your full card details."
+          }
+        ]
+      },
+      {
+        "heading": "3. How We Use Your Information",
+        "items": [
+          {
+            "type": "list",
+            "text": "To create and manage your account and let you sign in."
+          },
+          {
+            "type": "list",
+            "text": "To provide the courses and track your learning progress."
+          },
+          {
+            "type": "list",
+            "text": "To contact you about your account, support requests, and updates related to your courses."
+          },
+          {
+            "type": "list",
+            "text": "To keep the platform secure and prevent unauthorized access, fraud, and misuse."
+          },
+          {
+            "type": "list",
+            "text": "To improve the platform and the learning experience."
+          },
+          {
+            "type": "list",
+            "text": "To comply with our legal obligations."
+          }
+        ]
+      },
+      {
+        "heading": "4. Consent and Legal Basis",
+        "items": [
+          {
+            "type": "text",
+            "text": "We process your data based on your consent, on the need to provide the service you requested, and on our legal obligations. You may withdraw your consent at any time by contacting us; please note that this may prevent you from using your account."
+          }
+        ]
+      },
+      {
+        "heading": "5. Sharing Your Information",
+        "items": [
+          {
+            "type": "text",
+            "text": "We do not sell or rent your personal data. We share it only in these cases:"
+          },
+          {
+            "type": "list",
+            "text": "With service providers (such as hosting and email services) who process data on our behalf and are bound by confidentiality."
+          },
+          {
+            "type": "list",
+            "text": "With LearnEra instructors and administrators, only as needed to manage courses and support students."
+          },
+          {
+            "type": "list",
+            "text": "With official authorities when required by Egyptian law or a court order."
+          }
+        ]
+      },
+      {
+        "heading": "6. Cookies and Local Storage",
+        "items": [
+          {
+            "type": "text",
+            "text": "We use cookies or similar browser storage to keep you signed in and remember basic settings. You can clear or block them in your browser settings, but sign-in may stop working properly."
+          }
+        ]
+      },
+      {
+        "heading": "7. Data Security",
+        "items": [
+          {
+            "type": "text",
+            "text": "We apply reasonable technical and organizational measures to protect your data, such as encrypted connections (HTTPS), protected passwords, and restricted access to administrator accounts. No system is 100% secure. If a data breach affects you, we will notify you and the competent authority within the time required by law."
+          }
+        ]
+      },
+      {
+        "heading": "8. Data Retention",
+        "items": [
+          {
+            "type": "text",
+            "text": "We keep your data for as long as your account is active and as needed to provide the service. When you ask us to delete your account, we delete or anonymize your data, unless the law requires us to keep some of it."
+          }
+        ]
+      },
+      {
+        "heading": "9. Your Rights",
+        "items": [
+          {
+            "type": "text",
+            "text": "Under Law No. 151 of 2020, you have the right to:"
+          },
+          {
+            "type": "list",
+            "text": "Know what data we hold about you and access it."
+          },
+          {
+            "type": "list",
+            "text": "Correct inaccurate or incomplete data."
+          },
+          {
+            "type": "list",
+            "text": "Withdraw your consent to processing."
+          },
+          {
+            "type": "list",
+            "text": "Object to the processing of your data or request that it be restricted."
+          },
+          {
+            "type": "list",
+            "text": "Request the deletion of your data."
+          },
+          {
+            "type": "text",
+            "text": "To use any of these rights, email us at learneracontact@gmail.com. We will respond within a reasonable period."
+          }
+        ]
+      },
+      {
+        "heading": "10. Children",
+        "items": [
+          {
+            "type": "text",
+            "text": "LearnEra is intended for users aged 18 and over. Users under 18 may use the platform only with the consent and supervision of a parent or legal guardian. A parent or guardian may contact us at any time to review or delete a child's data."
+          }
+        ]
+      },
+      {
+        "heading": "11. Transfer of Data Outside Egypt",
+        "items": [
+          {
+            "type": "text",
+            "text": "Some of our service providers may store data on servers outside Egypt. When this happens, we transfer data only in accordance with the law and with appropriate protection measures."
+          }
+        ]
+      },
+      {
+        "heading": "12. Changes to This Policy",
+        "items": [
+          {
+            "type": "text",
+            "text": "We may update this policy from time to time. The latest version will always be available on this page with its update date. Continuing to use the platform after a change means you accept the updated policy."
+          }
+        ]
+      },
+      {
+        "heading": "13. Contact Us",
+        "items": [
+          {
+            "type": "text",
+            "text": "If you have any question or request about this policy or your personal data, contact us:"
+          },
+          {
+            "type": "text",
+            "text": "LearnEra - Egypt"
+          },
+          {
+            "type": "text",
+            "text": "Email: learneracontact@gmail.com"
+          }
+        ]
+      }
+    ]
+  },
+  "ar": {
+    "title": "سياسة الخصوصية",
+    "updated": "آخر تحديث: 11 ديسمبر 2026",
+    "sections": [
+      {
+        "heading": "1 - مقدمة",
+        "items": [
+          {
+            "type": "text",
+            "text": "تدير LearnEra (\"نحن\") منصة إلكترونية للتعلّم في مختلف المجالات. نحن نحترم خصوصيتك وملتزمون بحماية بياناتك الشخصية وفقًا لقانون حماية البيانات الشخصية المصري رقم 151 لسنة 2020."
+          },
+          {
+            "type": "text",
+            "text": "توضح هذه السياسة ما البيانات التي نجمعها، ولماذا نجمعها، وكيف نستخدمها ونحميها، وما هي حقوقك. وبإنشاء حساب أو تسجيل الدخول، فإنك تؤكد أنك قرأت هذه السياسة وفهمتها."
+          }
+        ]
+      },
+      {
+        "heading": "2 - المعلومات التي نجمعها",
+        "items": [
+          {
+            "type": "list",
+            "text": "معلومات الحساب: الاسم والبريد الإلكتروني وكلمة المرور. يتم حفظ كلمات المرور بصيغة محمية (مشفّرة) ولا يمكننا قراءتها."
+          },
+          {
+            "type": "list",
+            "text": "معلومات التعلّم: الدورات المسجَّل بها، وتقدّمك فيها، ونتائجك."
+          },
+          {
+            "type": "list",
+            "text": "معلومات تقنية: عنوان IP ونوع المتصفح ونوع الجهاز وتاريخ ووقت الدخول. تُجمع تلقائيًا لأغراض الأمان وإصلاح الأعطال."
+          },
+          {
+            "type": "list",
+            "text": "المراسلات: الرسائل التي ترسلها لنا، مثل طلبات الدعم على بريد التواصل."
+          },
+          {
+            "type": "text",
+            "text": "نحن لا نجمع عمدًا بيانات حساسة (مثل البيانات الصحية أو الدين أو بيانات بطاقات الدفع) من خلال صفحة تسجيل الدخول. وفي الدورات المدفوعة، ستتم عمليات الدفع عبر مزوّدي دفع خارجيين ولن نحتفظ ببيانات بطاقتك كاملة."
+          }
+        ]
+      },
+      {
+        "heading": "3 - كيف نستخدم معلوماتك",
+        "items": [
+          {
+            "type": "list",
+            "text": "إنشاء حسابك وإدارته وتمكينك من تسجيل الدخول."
+          },
+          {
+            "type": "list",
+            "text": "تقديم الدورات ومتابعة تقدّمك التعليمي."
+          },
+          {
+            "type": "list",
+            "text": "التواصل معك بشأن حسابك وطلبات الدعم والتحديثات المتعلقة بدوراتك."
+          },
+          {
+            "type": "list",
+            "text": "الحفاظ على أمان المنصة ومنع الدخول غير المصرّح به والاحتيال وإساءة الاستخدام."
+          },
+          {
+            "type": "list",
+            "text": "تحسين المنصة وتجربة التعلّم."
+          },
+          {
+            "type": "list",
+            "text": "الالتزام بالتزاماتنا القانونية."
+          }
+        ]
+      },
+      {
+        "heading": "4 - الموافقة والأساس القانوني",
+        "items": [
+          {
+            "type": "text",
+            "text": "نعالج بياناتك بناءً على موافقتك، وعلى حاجتنا لتقديم الخدمة التي طلبتها، وعلى التزاماتنا القانونية. يمكنك سحب موافقتك في أي وقت بالتواصل معنا، مع العلم أن ذلك قد يمنعك من استخدام حسابك."
+          }
+        ]
+      },
+      {
+        "heading": "5 - مشاركة معلوماتك",
+        "items": [
+          {
+            "type": "text",
+            "text": "نحن لا نبيع بياناتك الشخصية ولا نؤجرها. ولا نشاركها إلا في الحالات التالية:"
+          },
+          {
+            "type": "list",
+            "text": "مع مزوّدي الخدمات (مثل الاستضافة والبريد الإلكتروني) الذين يعالجون البيانات نيابةً عنا وهم ملتزمون بالسرية."
+          },
+          {
+            "type": "list",
+            "text": "مع مدرّبي LearnEra ومسؤولي المنصة، بالقدر اللازم فقط لإدارة الدورات ودعم الطلاب."
+          },
+          {
+            "type": "list",
+            "text": "مع الجهات الرسمية عند طلبها بموجب القانون المصري أو أمر قضائي."
+          }
+        ]
+      },
+      {
+        "heading": "6 - ملفات تعريف الارتباط والتخزين المحلي",
+        "items": [
+          {
+            "type": "text",
+            "text": "نستخدم ملفات تعريف الارتباط (Cookies) أو تخزينًا مشابهًا في المتصفح لإبقائك مسجّلًا للدخول وتذكّر الإعدادات الأساسية. يمكنك حذفها أو حظرها من إعدادات المتصفح، لكن قد لا يعمل تسجيل الدخول بشكل سليم."
+          }
+        ]
+      },
+      {
+        "heading": "7 - أمان البيانات",
+        "items": [
+          {
+            "type": "text",
+            "text": "نطبّق إجراءات تقنية وتنظيمية معقولة لحماية بياناتك، مثل الاتصال المشفّر (HTTPS) وحماية كلمات المرور وتقييد الوصول إلى حسابات المسؤولين. ولا يوجد نظام آمن بنسبة 100%. وفي حال حدوث اختراق للبيانات يمسّك، سنبلغك والجهة المختصة خلال المدة التي يحددها القانون."
+          }
+        ]
+      },
+      {
+        "heading": "8 - الاحتفاظ بالبيانات",
+        "items": [
+          {
+            "type": "text",
+            "text": "نحتفظ ببياناتك طالما حسابك نشط وبالقدر اللازم لتقديم الخدمة. وعند طلبك حذف حسابك، نحذف بياناتك أو نجعلها مجهولة الهوية، إلا إذا ألزمنا القانون بالاحتفاظ ببعضها."
+          }
+        ]
+      },
+      {
+        "heading": "9 - حقوقك",
+        "items": [
+          {
+            "type": "text",
+            "text": "بموجب القانون رقم 151 لسنة 2020، لك الحق في:"
+          },
+          {
+            "type": "list",
+            "text": "معرفة البيانات التي نحتفظ بها عنك والاطلاع عليها."
+          },
+          {
+            "type": "list",
+            "text": "تصحيح البيانات غير الدقيقة أو غير المكتملة."
+          },
+          {
+            "type": "list",
+            "text": "سحب موافقتك على المعالجة."
+          },
+          {
+            "type": "list",
+            "text": "الاعتراض على معالجة بياناتك أو طلب تقييدها."
+          },
+          {
+            "type": "list",
+            "text": "طلب حذف بياناتك."
+          },
+          {
+            "type": "text",
+            "text": "لممارسة أي من هذه الحقوق، راسلنا على البريد: learneracontact@gmail.com وسنرد عليك خلال مدة معقولة."
+          }
+        ]
+      },
+      {
+        "heading": "10 - الأطفال",
+        "items": [
+          {
+            "type": "text",
+            "text": "المنصة مخصصة للمستخدمين من عمر 18 سنة فأكثر. ويجوز لمن هم دون 18 سنة استخدام المنصة فقط بموافقة وإشراف ولي الأمر. ويمكن لولي الأمر التواصل معنا في أي وقت لمراجعة بيانات الطفل أو حذفها."
+          }
+        ]
+      },
+      {
+        "heading": "11 - نقل البيانات خارج مصر",
+        "items": [
+          {
+            "type": "text",
+            "text": "قد يخزّن بعض مزوّدي الخدمات لدينا البيانات على خوادم خارج مصر. وفي هذه الحالة لا ننقل البيانات إلا وفقًا للقانون ومع إجراءات حماية مناسبة."
+          }
+        ]
+      },
+      {
+        "heading": "12 - التعديلات على هذه السياسة",
+        "items": [
+          {
+            "type": "text",
+            "text": "قد نحدّث هذه السياسة من وقت لآخر. ستتوفر دائمًا أحدث نسخة في هذه الصفحة مع تاريخ التحديث. واستمرارك في استخدام المنصة بعد أي تعديل يعني موافقتك على السياسة المحدّثة."
+          }
+        ]
+      },
+      {
+        "heading": "13 - تواصل معنا",
+        "items": [
+          {
+            "type": "text",
+            "text": "إذا كان لديك أي سؤال أو طلب بخصوص هذه السياسة أو بياناتك الشخصية، تواصل معنا:"
+          },
+          {
+            "type": "text",
+            "text": "LearnEra - مصر"
+          },
+          {
+            "type": "text",
+            "text": "البريد الإلكتروني: learneracontact@gmail.com"
+          }
+        ]
+      }
+    ]
+  }
+}

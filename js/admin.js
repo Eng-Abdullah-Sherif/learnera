@@ -68,6 +68,7 @@
         document.querySelectorAll(".section").forEach(function (s) {
           s.classList.toggle("active", s.id === "section-" + btn.dataset.section);
         });
+        if (btn.dataset.section === "studentview") App.mountStudentView("studentViewRoot", state.courses);
       });
     });
   }
@@ -221,7 +222,7 @@
 
   async function loadAccounts() {
     var res = await db.from("profiles")
-      .select("id, full_name, email, member_id, role, course_id, avatar_url, avatar_position, created_at, courses:course_id(name)")
+      .select("id, full_name, email, member_id, role, course_id, avatar_url, avatar_position, whatsapp, created_at, courses:course_id(name)")
       .order("created_at", { ascending: true });
     if (res.error) { App.toast(res.error.message, "error"); return; }
     state.accounts = res.data || [];
@@ -337,6 +338,7 @@
     $("editId").value = a.id;
     $("editName").value = a.full_name || "";
     $("editMemberId").value = a.member_id || "";
+    $("editWhatsapp").value = a.whatsapp || "";
     $("editEmail").value = a.email || "";
     $("editRole").value = a.role;
     $("editCourse").innerHTML = courseOptions(a.course_id);
@@ -521,6 +523,7 @@
     var memberId = $("accMemberId").value.trim();
     var email = $("accEmail").value.trim().toLowerCase();
     var password = $("accPassword").value;
+    var whatsapp = $("accWhatsapp").value.trim() || null;
     var role = $("accRole").value;
     var staff = isStaffRole(role);
     var courseIds = staff ? readCourseChips($("accCoordCourses")) : [];
@@ -547,7 +550,7 @@
         email: email,
         password: password,
         options: {
-          data: { full_name: name, member_id: memberId, role: role, course_id: courseId, avatar_url: avatarUrl, avatar_position: avatarPosition }
+          data: { full_name: name, member_id: memberId, role: role, course_id: courseId, avatar_url: avatarUrl, avatar_position: avatarPosition, whatsapp: whatsapp }
         }
       });
       if (signUp.error) throw new Error(friendlyIdError(signUp.error.message));
@@ -565,7 +568,8 @@
           role: role,
           course_id: courseId,
           avatar_url: avatarUrl,
-          avatar_position: avatarPosition
+          avatar_position: avatarPosition,
+          whatsapp: whatsapp
         }, { onConflict: "id" });
         if (save.error) throw new Error("Account created, but saving the profile failed: " + friendlyIdError(save.error.message));
 
@@ -633,6 +637,7 @@
         full_name: name,
         member_id: memberId,
         role: role,
+        whatsapp: $("editWhatsapp").value.trim() || null,
         course_id: staff ? (courseIds[0] || null) : ($("editCourse").value || null),
         avatar_position: readPosition("edit")
       };

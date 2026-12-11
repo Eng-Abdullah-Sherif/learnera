@@ -719,6 +719,152 @@
     if (dot) dot.hidden = false;
   }
 
+  /* --- Student view ------------------------------------------------------- */
+  /* A read-only preview, for staff, of the page a course's students see:
+     the course files, the assignments and the announcements. The staff member
+     picks one of the courses available to them (an administrator sees them
+     all). Files can be opened, but nothing can be submitted from here. */
+  var svCourses = [];
+
+  function svEmpty(text) { return '<div class="empty">' + esc(text) + "</div>"; }
+
+  function svFileRow(f) {
+    return '<div class="row">' +
+      '<div class="row-main row-grow">' +
+        '<span class="title">' + esc(f.title) + "</span>" +
+        '<span class="sub">Added ' + fmtDate(f.uploaded_at) + "</span>" +
+      "</div>" +
+      '<div class="row-actions">' +
+        '<button type="button" class="btn btn-sm" data-download-file="' + esc(f.file_path) + '">Download</button>' +
+      "</div></div>";
+  }
+
+  function svAssignRow(a) {
+    var actions = a.file_path
+      ? '<button type="button" class="btn btn-sm" data-download-file="' + esc(a.file_path) + '">Attachment</button>'
+      : "";
+    return '<div class="row" style="flex-direction:column;align-items:stretch;gap:8px">' +
+      '<div class="row">' +
+        '<div class="row-main row-grow">' +
+          '<span class="title">' + esc(a.title) + "</span>" +
+          '<span class="sub">' + (a.due_date ? "Due " + fmtDate(a.due_date) : "No due date") + "</span>" +
+        "</div>" +
+        '<div class="row-actions">' + actions + "</div>" +
+      "</div>" +
+      (a.description ? '<p class="muted" style="font-size:.86rem">' + esc(a.description) + "</p>" : "") +
+    "</div>";
+  }
+
+  function svAnnRow(a) {
+    return '<div class="row" style="flex-direction:column;align-items:stretch;gap:8px">' +
+      '<div class="row">' +
+        '<div class="row-main row-grow">' +
+          '<span class="title">' + esc(a.title) + "</span>" +
+          '<span class="sub">Posted ' + fmtDate(a.created_at) + "</span>" +
+        "</div>" +
+      "</div>" +
+      (a.body ? '<p class="muted" style="font-size:.88rem">' + esc(a.body) + "</p>" : "") +
+    "</div>";
+  }
+
+  async function svDownload(path, btn) {
+    var label = btn.textContent;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>';
+    var res = await db.storage.from(COURSE_FILE_BUCKET).createSignedUrl(path, 300);
+    btn.disabled = false;
+    btn.textContent = label;
+    if (res.error) return toast("Could not open the file: " + res.error.message, "error");
+    window.open(res.data.signedUrl, "_blank", "noopener");
+  }
+
+  async function svLoad() {
+    var filesBody = document.getElementById("svFilesBody");
+    var assignBody = document.getElementById("svAssignBody");
+    var annBody = document.getElementById("svAnnBody");
+    if (!filesBody || !assignBody || !annBody) return;
+
+    var sel = document.getElementById("svCourse");
+    var course = svCourses.find(function (c) { return c.id === sel.value; });
+    if (!course) {
+      filesBody.innerHTML = svEmpty("Choose a course to preview its student page.");
+      assignBody.innerHTML = "";
+      annBody.innerHTML = "";
+      return;
+    }
+
+    filesBody.innerHTML = svEmpty("Loading…");
+    assignBody.innerHTML = svEmpty("Loading…");
+    annBody.innerHTML = svEmpty("Loading…");
+
+    var filesRes = await db.from("course_files")
+      .select("id, title, file_path, uploaded_at")
+      .eq("course_id", course.id)
+      .order("uploaded_at", { ascending: false });
+    var assignRes = await db.from("assignments")
+      .select("id, title, description, file_path, due_date, created_at")
+      .eq("course_id", course.id)
+      .order("created_at", { ascending: false });
+    var annRes = await db.from("announcements")
+      .select("title, body, created_at")
+      .eq("course_id", course.id)
+      .order("created_at", { ascending: false });
+
+    var files = filesRes.data || [];
+    filesBody.innerHTML = filesRes.error ? svEmpty(filesRes.error.message)
+      : !files.length ? svEmpty("No files have been shared yet.")
+      : '<div class="list">' + files.map(svFileRow).join("") + "</div>";
+
+    var assign = assignRes.data || [];
+    assignBody.innerHTML = assignRes.error ? svEmpty(assignRes.error.message)
+      : !assign.length ? svEmpty("No assignments yet.")
+      : '<div class="list">' + assign.map(svAssignRow).join("") + "</div>";
+
+    var ann = annRes.data || [];
+    annBody.innerHTML = annRes.error ? svEmpty(annRes.error.message)
+      : !ann.length ? svEmpty("No announcements yet.")
+      : '<div class="list">' + ann.map(svAnnRow).join("") + "</div>";
+  }
+
+  /* Renders the section into #hostId. Called whenever the section is opened,
+     so the course list always reflects the signed-in member's courses. */
+  function mountStudentView(hostId, courses) {
+    svCourses = (courses || []).slice();
+    var host = document.getElementById(hostId);
+    if (!host) return;
+
+    if (!host.dataset.ready) {
+      host.innerHTML =
+        '<div class="field" style="max-width:360px">' +
+          '<label for="svCourse">Course</label>' +
+          '<select class="select" id="svCourse"></select>' +
+        "</div>" +
+        '<div class="grid grid-2" style="margin-top:18px">' +
+          '<section class="card"><div class="section-head"><div><h2>Course files</h2></div></div>' +
+            '<div id="svFilesBody"></div></section>' +
+          '<section class="card"><div class="section-head"><div><h2>Assignments</h2></div></div>' +
+            '<div id="svAssignBody"></div></section>' +
+        "</div>" +
+        '<section class="card" style="margin-top:18px"><div class="section-head"><div><h2>Announcements</h2></div></div>' +
+          '<div id="svAnnBody"></div></section>';
+      host.dataset.ready = "1";
+      document.getElementById("svCourse").addEventListener("change", svLoad);
+      host.addEventListener("click", function (e) {
+        var dl = e.target.closest("[data-download-file]");
+        if (dl) svDownload(dl.dataset.downloadFile, dl);
+      });
+    }
+
+    var sel = document.getElementById("svCourse");
+    var previous = sel.value;
+    sel.innerHTML = svCourses.length
+      ? svCourses.map(function (c) { return '<option value="' + esc(c.id) + '">' + esc(c.name) + "</option>"; }).join("")
+      : '<option value="">No courses assigned</option>';
+    sel.disabled = !svCourses.length;
+    if (previous && svCourses.some(function (c) { return c.id === previous; })) sel.value = previous;
+    return svLoad();
+  }
+
   /* --- Config warning ----------------------------------------------------- */
   function configWarning(host) {
     var box = document.createElement("div");
@@ -792,6 +938,7 @@
     mountBackground: mountBackground,
     renderTopbar: renderTopbar,
     setNotifications: setNotifications,
+    mountStudentView: mountStudentView,
     openSettings: openSettings,
     requireAuth: requireAuth,
     configWarning: configWarning

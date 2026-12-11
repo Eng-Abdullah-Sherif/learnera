@@ -416,6 +416,7 @@
           s.classList.toggle("active", s.id === "section-" + btn.dataset.section);
         });
         if (btn.dataset.section === "students") loadStudents();
+        if (btn.dataset.section === "studentview") App.mountStudentView("studentViewRoot", courses);
       });
     });
   }

@@ -147,8 +147,8 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fo
 .profile-btn:hover { background: var(--surface); border-color: var(--border); }
 .profile-btn .chev { color: var(--muted); display: flex; }
 
-/* Name and role sit on a single line so the whole top bar stays one row. */
-.who { display: flex; flex-direction: row; align-items: baseline; gap: 8px; line-height: 1.3; text-align: left; white-space: nowrap; }
+/* Name on top, role underneath, so the profile button reads as two short lines. */
+.who { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; line-height: 1.25; text-align: left; white-space: nowrap; }
 .who-name { font-weight: 600; font-size: 0.94rem; }
 .who-role {
   font-size: 0.72rem;
@@ -1346,6 +1346,11 @@ button.hero-course:hover { background: var(--surface-2); border-color: var(--bor
 .att-th-name { font-weight: 650; }
 .att-name .title { display: block; font-weight: 600; }
 .att-name .sub { display: block; color: var(--muted); font-size: 0.8rem; }
+
+/* Student name together with its WhatsApp shortcut on the same line. */
+.att-name-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.att-name-row .title { display: inline-block; }
+.wa-btn { text-decoration: none; padding: 3px 9px; font-size: 0.75rem; border-radius: 8px; }
 
 .att-th-date {
   text-align: center;

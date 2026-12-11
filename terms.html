@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="LearnEra - Terms &amp; Conditions">
+  <title>Terms &amp; Conditions · LearnEra</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    /* Terms page: a dark rounded card on the same purple gradient as the
+       sign-in page. Logical properties keep it correct in both directions. */
+    .legal-card {
+      position: relative;
+      width: min(880px, 100%);
+      padding: 40px 48px 48px;
+      border-radius: 30px;
+      background: #16161f;
+      box-shadow: 0 50px 95px -42px rgba(28, 10, 74, 0.85);
+      animation: rise 0.45s ease both;
+    }
+    .legal-header {
+      display: flex;
+      align-items: center;
+      gap: 14px 18px;
+      flex-wrap: wrap;
+      margin-bottom: 30px;
+    }
+    /* The logo artwork has a light background, so it sits on a light chip. */
+    .legal-brandchip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      border-radius: 16px;
+      background: #f5f6fc;
+    }
+    .legal-toolbar {
+      margin-inline-start: auto;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .legal-lang { color: #e9e7ff; }
+    .legal-title { font-size: 2rem; font-weight: 800; letter-spacing: -0.02em; }
+    .legal-updated { margin-top: 8px; color: #9d9cb8; font-size: 0.88rem; }
+    .legal-body { margin-top: 28px; }
+    .legal-section { margin-top: 26px; }
+    .legal-section:first-child { margin-top: 0; }
+    .legal-body h2 { font-size: 1.12rem; font-weight: 700; color: #eceafd; }
+    .legal-body p { margin-top: 10px; color: #c8c7dd; }
+    .legal-body ul {
+      margin: 12px 0 0;
+      padding-inline-start: 24px;
+      list-style: disc;
+    }
+    .legal-body li { color: #c8c7dd; }
+    .legal-body li + li { margin-top: 8px; }
+    .legal-body li::marker { color: #8b8aa8; }
+    .legal-body h2 + p,
+    .legal-body h2 + ul { margin-top: 12px; }
+
+    @media (max-width: 640px) {
+      .legal-card { padding: 26px 18px 30px; border-radius: 22px; }
+      .legal-title { font-size: 1.55rem; }
+      .legal-header { gap: 12px; }
+      .legal-toolbar { margin-inline-start: 0; width: 100%; justify-content: space-between; }
+    }
+  </style>
+</head>
+<body>
+  <main class="login-wrap">
+    <article class="legal-card">
+      <header class="legal-header">
+        <div class="legal-brandchip">
+          <img class="auth-logo" src="assets/learn-era-logo.png" alt="" aria-hidden="true">
+          <span class="auth-brand-text">
+            <span class="auth-brand-name">LearnEra</span>
+            <span class="auth-brand-tag">Smart learning platform</span>
+          </span>
+        </div>
+        <div class="legal-toolbar">
+          <a class="login-link" href="index.html">Back to Sign in</a>
+          <button type="button" class="btn btn-sm legal-lang" id="langToggle">العربية</button>
+        </div>
+      </header>
+
+      <h1 class="legal-title" id="termsTitle">Terms &amp; Conditions</h1>
+      <p class="legal-updated" id="termsUpdated"></p>
+
+      <div class="legal-body" id="termsBody"></div>
+    </article>
+  </main>
+
+  <script>
+    (function () {
+      var STORAGE_KEY = "learnera-terms-lang";
+      var content = null;
+      var current = "en";
+
+      function storedLang() {
+        try {
+          var v = localStorage.getItem(STORAGE_KEY);
+          return (v === "ar" || v === "en") ? v : null;
+        } catch (e) { return null; }
+      }
+      function saveLang(lang) {
+        try { localStorage.setItem(STORAGE_KEY, lang); } catch (e) { /* ignore */ }
+      }
+
+      /* Builds one section (heading + paragraphs / bullet lists) from the JSON.
+         Consecutive list items are grouped into a single <ul>. */
+      function buildSection(section) {
+        var sec = document.createElement("section");
+        sec.className = "legal-section";
+
+        var heading = document.createElement("h2");
+        heading.textContent = section.heading || "";
+        sec.appendChild(heading);
+
+        var items = section.items || [];
+        var i = 0;
+        while (i < items.length) {
+          if (items[i].type === "list") {
+            var ul = document.createElement("ul");
+            while (i < items.length && items[i].type === "list") {
+              var li = document.createElement("li");
+              li.textContent = items[i].text;
+              ul.appendChild(li);
+              i++;
+            }
+            sec.appendChild(ul);
+          } else {
+            var p = document.createElement("p");
+            p.textContent = items[i].text;
+            sec.appendChild(p);
+            i++;
+          }
+        }
+        return sec;
+      }
+
+      function render(lang) {
+        var data = content[lang];
+        if (!data) return;
+        current = lang;
+
+        document.documentElement.lang = lang;
+        document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+        document.title = data.title + " · LearnEra";
+
+        document.getElementById("termsTitle").textContent = data.title || "";
+        document.getElementById("termsUpdated").textContent = data.updated || "";
+
+        var body = document.getElementById("termsBody");
+        body.textContent = "";
+        (data.sections || []).forEach(function (section) {
+          body.appendChild(buildSection(section));
+        });
+
+        var btn = document.getElementById("langToggle");
+        btn.textContent = lang === "ar" ? "English" : "العربية";
+        btn.setAttribute("aria-label", lang === "ar" ? "Switch to English" : "التبديل إلى العربية");
+      }
+
+      document.getElementById("langToggle").addEventListener("click", function () {
+        if (!content) return;
+        var next = current === "ar" ? "en" : "ar";
+        saveLang(next);
+        render(next);
+      });
+
+      fetch("terms-content.json")
+        .then(function (res) {
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          return res.json();
+        })
+        .then(function (data) {
+          content = data;
+          render(storedLang() || "en");
+        })
+        .catch(function () {
+          document.getElementById("termsBody").textContent =
+            "Unable to load the terms and conditions content.";
+        });
+    })();
+  </script>
+</body>
+</html>

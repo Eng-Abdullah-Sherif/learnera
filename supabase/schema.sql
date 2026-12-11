@@ -49,12 +49,17 @@ create table if not exists public.profiles (
   course_id   uuid references public.courses (id) on delete set null,
   avatar_url  text,
   avatar_position text not null default '50% 50%',
+  whatsapp    text,
   created_at  timestamptz not null default now()
 );
 
 -- create table if not exists never adds columns to a table that already exists,
 -- so make sure avatar_position is present on a database created before it.
 alter table public.profiles add column if not exists avatar_position text not null default '50% 50%';
+
+-- The optional WhatsApp number set by the admin on the account form; the course
+-- coordinator uses it for the "WhatsApp" button next to each student.
+alter table public.profiles add column if not exists whatsapp text;
 
 -- Staff course access (an instructor or coordinator can manage several) -----
 create table if not exists public.coordinator_courses (
@@ -226,7 +231,7 @@ begin
     wanted_role := 'student';
   end if;
 
-  insert into public.profiles (id, full_name, email, role, course_id, avatar_url, avatar_position, member_id)
+  insert into public.profiles (id, full_name, email, role, course_id, avatar_url, avatar_position, member_id, whatsapp)
   values (
     new.id,
     coalesce(nullif(meta->>'full_name', ''), split_part(new.email, '@', 1)),
@@ -235,14 +240,16 @@ begin
     nullif(meta->>'course_id', '')::uuid,
     nullif(meta->>'avatar_url', ''),
     coalesce(nullif(meta->>'avatar_position', ''), '50% 50%'),
-    coalesce(nullif(meta->>'member_id', ''), 'USR-' || upper(substring(replace(new.id::text, '-', '') from 1 for 8)))
+    coalesce(nullif(meta->>'member_id', ''), 'USR-' || upper(substring(replace(new.id::text, '-', '') from 1 for 8))),
+    nullif(meta->>'whatsapp', '')
   )
   on conflict (id) do update
     set full_name  = excluded.full_name,
         email      = excluded.email,
         role       = excluded.role,
         course_id  = excluded.course_id,
-        avatar_url = coalesce(excluded.avatar_url, public.profiles.avatar_url);
+        avatar_url = coalesce(excluded.avatar_url, public.profiles.avatar_url),
+        whatsapp   = coalesce(excluded.whatsapp, public.profiles.whatsapp);
 
   return new;
 end;

@@ -55,6 +55,7 @@
           s.classList.toggle("active", s.id === "section-" + btn.dataset.section);
         });
         if (btn.dataset.section === "students") loadStudentsTable();
+        if (btn.dataset.section === "studentview") App.mountStudentView("studentViewRoot", state.courses);
       });
     });
   }
@@ -197,6 +198,14 @@
     }
   }
 
+  /* Builds a wa.me link from a stored number, or "" when there is none.
+     Spaces and symbols are dropped and a leading international "00" is removed. */
+  function waLink(number) {
+    var digits = String(number || "").replace(/[^\d]/g, "");
+    if (digits.slice(0, 2) === "00") digits = digits.slice(2);
+    return digits ? "https://wa.me/" + digits : "";
+  }
+
   /* ======================= Students table ======================= */
   async function loadStudentsTable() {
     var wrap = $("studentsTableWrap");
@@ -210,7 +219,7 @@
     wrap.innerHTML = emptyBlock("Loading…");
 
     var studentsRes = await db.from("profiles")
-      .select("id, full_name, email, member_id, avatar_url, avatar_position")
+      .select("id, full_name, email, member_id, avatar_url, avatar_position, whatsapp")
       .eq("role", "student")
       .eq("course_id", courseId)
       .order("member_id", { ascending: true });
@@ -235,8 +244,12 @@
         var cls = st === "present" ? "is-present" : st === "absent" ? "is-absent" : "is-none";
         return '<td class="att-cell ' + cls + '"></td>';
       }).join("");
+      var wa = waLink(s.whatsapp);
       return '<tr><td class="att-name">' +
-        '<span class="title">' + App.esc(s.full_name || s.email || "Student") + "</span>" +
+        '<span class="att-name-row">' +
+          '<span class="title">' + App.esc(s.full_name || s.email || "Student") + "</span>" +
+          (wa ? '<a class="btn btn-sm wa-btn" href="' + App.esc(wa) + '" target="_blank" rel="noopener">WhatsApp</a>' : "") +
+        "</span>" +
         '<span class="sub">ID: ' + App.esc(s.member_id || "—") + "</span>" +
         "</td>" + cells + "</tr>";
     }).join("");

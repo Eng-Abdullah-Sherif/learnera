@@ -30,6 +30,9 @@
         <button type="button" class="nav-item" data-section="announcements" role="tab" aria-selected="false">
           Announcements <span class="nav-count" id="navCountAnn">0</span>
         </button>
+        <button type="button" class="nav-item" data-section="studentview" role="tab" aria-selected="false">
+          Student view
+        </button>
       </aside>
 
       <div class="content">
@@ -99,6 +102,17 @@
             <select class="select" id="annCourse"></select>
           </div>
           <div class="list" id="annList"></div>
+        </section>
+
+        <!-- ===================== Student view ===================== -->
+        <section class="section" id="section-studentview">
+          <div class="section-head">
+            <div>
+              <h2>Student view</h2>
+              <p class="sub">Preview the files, assignments and announcements a student of the selected course sees.</p>
+            </div>
+          </div>
+          <div id="studentViewRoot"></div>
         </section>
       </div>
     </div>

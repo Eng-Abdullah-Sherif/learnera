@@ -61,8 +61,12 @@
     });
   }
 
+  /* Only the placeholder links (href="#") are blocked; real links navigate. */
   Array.prototype.forEach.call(document.querySelectorAll(".login-terms a"), function (link) {
-    link.addEventListener("click", function (e) { e.preventDefault(); });
+    var href = link.getAttribute("href");
+    if (!href || href === "#") {
+      link.addEventListener("click", function (e) { e.preventDefault(); });
+    }
   });
 
   form.addEventListener("submit", function (e) {

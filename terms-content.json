@@ -1,0 +1,396 @@
+{
+  "en": {
+    "title": "Terms & Conditions",
+    "updated": "Last updated: December 11, 2026",
+    "sections": [
+      {
+        "heading": "1. Acceptance of Terms",
+        "items": [
+          {
+            "type": "text",
+            "text": "Welcome to LearnEra. By creating an account, signing in, or using the platform, you agree to these Terms & Conditions. If you do not agree, please do not use the platform."
+          }
+        ]
+      },
+      {
+        "heading": "2. About the Platform",
+        "items": [
+          {
+            "type": "text",
+            "text": "LearnEra is an online platform for learning in various fields. Through it, you can access your enrolled courses, follow your attendance and progress, and receive certificates. Courses may be delivered online or in person, as stated in each course's details."
+          }
+        ]
+      },
+      {
+        "heading": "3. Accounts and Eligibility",
+        "items": [
+          {
+            "type": "list",
+            "text": "You must be 18 or older. Users under 18 may use the platform only with the consent and supervision of a parent or legal guardian."
+          },
+          {
+            "type": "list",
+            "text": "Your account is personal. You must not share it or let anyone else use it."
+          },
+          {
+            "type": "list",
+            "text": "You are responsible for keeping your email and password confidential and for all activity under your account."
+          },
+          {
+            "type": "list",
+            "text": "You must provide accurate information and keep it up to date."
+          },
+          {
+            "type": "list",
+            "text": "Tell us immediately if you suspect unauthorized use of your account."
+          }
+        ]
+      },
+      {
+        "heading": "4. Acceptable Use",
+        "items": [
+          {
+            "type": "text",
+            "text": "You agree not to:"
+          },
+          {
+            "type": "list",
+            "text": "Share your account, or sell or give access to courses to others."
+          },
+          {
+            "type": "list",
+            "text": "Copy, record, publish, or redistribute course materials, videos, or any platform content."
+          },
+          {
+            "type": "list",
+            "text": "Try to hack, disrupt, or gain unauthorized access to the platform or other users' accounts."
+          },
+          {
+            "type": "list",
+            "text": "Upload harmful, illegal, offensive, or misleading content, or impersonate another person."
+          },
+          {
+            "type": "list",
+            "text": "Disrupt classes or behave disrespectfully toward instructors, coordinators, or other students."
+          },
+          {
+            "type": "list",
+            "text": "Use the platform in any way that violates Egyptian law."
+          }
+        ]
+      },
+      {
+        "heading": "5. Courses, Attendance and Certificates",
+        "items": [
+          {
+            "type": "list",
+            "text": "Course details such as description, schedule, days, and location (online or in person) are set by LearnEra and may be changed when necessary."
+          },
+          {
+            "type": "list",
+            "text": "Your attendance days, absence days, and course completion percentage are recorded and shown in your account."
+          },
+          {
+            "type": "list",
+            "text": "Certificates are issued only after you meet the requirements of the course. We may cancel a certificate if it was obtained through fraud or a violation of these terms."
+          }
+        ]
+      },
+      {
+        "heading": "6. Payments and Refunds",
+        "items": [
+          {
+            "type": "text",
+            "text": "For paid courses, the price and payment terms are shown before you enroll. Payments are processed by third-party payment providers. Refunds, if any, follow the refund policy stated for each course at the time of enrollment."
+          }
+        ]
+      },
+      {
+        "heading": "7. Intellectual Property",
+        "items": [
+          {
+            "type": "text",
+            "text": "All content on the platform, including courses, videos, materials, logos, and design, belongs to LearnEra or its instructors and licensors, and is protected by law. We give you a limited, personal, non-transferable right to use the content for your own learning only. Any other use requires our written permission."
+          }
+        ]
+      },
+      {
+        "heading": "8. Your Content",
+        "items": [
+          {
+            "type": "text",
+            "text": "If you upload content to the platform (such as a profile picture), you confirm that you have the right to do so and that it does not violate any law or anyone's rights. You allow LearnEra to display it within the platform as needed to provide the service."
+          }
+        ]
+      },
+      {
+        "heading": "9. Suspension and Termination",
+        "items": [
+          {
+            "type": "text",
+            "text": "We may suspend or close your account if you violate these terms or misuse the platform. You may also ask us to delete your account at any time by contacting us. Closing an account does not cancel any rights or obligations that arose before it."
+          }
+        ]
+      },
+      {
+        "heading": "10. Service Availability",
+        "items": [
+          {
+            "type": "text",
+            "text": "We work to keep the platform available, but we do not guarantee that it will always be uninterrupted or error-free. It may be temporarily unavailable for maintenance or for reasons beyond our control. We may improve, change, or discontinue parts of the service."
+          }
+        ]
+      },
+      {
+        "heading": "11. Disclaimer and Limitation of Liability",
+        "items": [
+          {
+            "type": "text",
+            "text": "The platform and its content are provided \"as is\". We do not guarantee specific results, such as getting a job or reaching a certain skill level, as these also depend on your own effort. To the extent permitted by law, LearnEra is not liable for indirect or incidental losses, or for interruptions caused by reasons beyond our control. Nothing in these terms excludes any liability that cannot be excluded under Egyptian law."
+          }
+        ]
+      },
+      {
+        "heading": "12. Privacy",
+        "items": [
+          {
+            "type": "text",
+            "text": "Your use of the platform is also subject to our Privacy Policy, which explains how we collect, use, and protect your personal data."
+          }
+        ]
+      },
+      {
+        "heading": "13. Changes to These Terms",
+        "items": [
+          {
+            "type": "text",
+            "text": "We may update these terms from time to time. The latest version will always be available on this page with its update date. Continuing to use the platform after a change means you accept the updated terms."
+          }
+        ]
+      },
+      {
+        "heading": "14. Governing Law and Disputes",
+        "items": [
+          {
+            "type": "text",
+            "text": "These terms are governed by the laws of the Arab Republic of Egypt. If a dispute arises, we will first try to resolve it amicably. If that is not possible, the competent Egyptian courts will have jurisdiction."
+          }
+        ]
+      },
+      {
+        "heading": "15. Contact Us",
+        "items": [
+          {
+            "type": "text",
+            "text": "If you have any question about these terms, contact us:"
+          },
+          {
+            "type": "text",
+            "text": "LearnEra - Egypt"
+          },
+          {
+            "type": "text",
+            "text": "Email: learneracontact@gmail.com"
+          }
+        ]
+      }
+    ]
+  },
+  "ar": {
+    "title": "الشروط والأحكام",
+    "updated": "آخر تحديث: 11 ديسمبر 2026",
+    "sections": [
+      {
+        "heading": "1 - قبول الشروط",
+        "items": [
+          {
+            "type": "text",
+            "text": "مرحبًا بك في LearnEra. بإنشاء حساب أو تسجيل الدخول أو استخدام المنصة، فإنك توافق على هذه الشروط والأحكام. وإذا لم توافق عليها، فنرجو عدم استخدام المنصة."
+          }
+        ]
+      },
+      {
+        "heading": "2 - عن المنصة",
+        "items": [
+          {
+            "type": "text",
+            "text": "LearnEra منصة إلكترونية للتعلّم في مختلف المجالات. من خلالها يمكنك الوصول إلى دوراتك المسجَّل بها، ومتابعة حضورك وتقدّمك، والحصول على الشهادات. وقد تُقدَّم الدورات أونلاين أو حضوريًا بحسب ما هو مذكور في تفاصيل كل دورة."
+          }
+        ]
+      },
+      {
+        "heading": "3 - الحسابات وأهلية الاستخدام",
+        "items": [
+          {
+            "type": "list",
+            "text": "يجب ألا يقل عمرك عن 18 سنة. ويجوز لمن هم دون 18 سنة استخدام المنصة فقط بموافقة وإشراف ولي الأمر."
+          },
+          {
+            "type": "list",
+            "text": "حسابك شخصي. ولا يجوز لك مشاركته أو السماح لأي شخص آخر باستخدامه."
+          },
+          {
+            "type": "list",
+            "text": "أنت مسؤول عن الحفاظ على سرية بريدك الإلكتروني وكلمة المرور، وعن كل نشاط يتم من خلال حسابك."
+          },
+          {
+            "type": "list",
+            "text": "يجب أن تقدّم معلومات صحيحة وأن تحافظ على تحديثها."
+          },
+          {
+            "type": "list",
+            "text": "أبلغنا فورًا إذا اشتبهت في استخدام حسابك دون إذنك."
+          }
+        ]
+      },
+      {
+        "heading": "4 - الاستخدام المقبول",
+        "items": [
+          {
+            "type": "text",
+            "text": "أنت توافق على عدم القيام بما يلي:"
+          },
+          {
+            "type": "list",
+            "text": "مشاركة حسابك، أو بيع الوصول إلى الدورات للآخرين أو إعطائه لهم."
+          },
+          {
+            "type": "list",
+            "text": "نسخ مواد الدورات أو الفيديوهات أو أي محتوى في المنصة أو تسجيله أو نشره أو إعادة توزيعه."
+          },
+          {
+            "type": "list",
+            "text": "محاولة اختراق المنصة أو تعطيلها أو الدخول إلى حسابات الآخرين دون إذن."
+          },
+          {
+            "type": "list",
+            "text": "رفع محتوى ضار أو غير قانوني أو مسيء أو مضلل، أو انتحال شخصية شخص آخر."
+          },
+          {
+            "type": "list",
+            "text": "تعطيل المحاضرات أو التعامل بعدم احترام مع المدرّبين أو المنسّقين أو الطلاب الآخرين."
+          },
+          {
+            "type": "list",
+            "text": "استخدام المنصة بأي شكل يخالف القانون المصري."
+          }
+        ]
+      },
+      {
+        "heading": "5 - الدورات والحضور والشهادات",
+        "items": [
+          {
+            "type": "list",
+            "text": "تفاصيل الدورات، مثل الوصف والمواعيد والأيام والمكان (أونلاين أو حضوري)، تحددها LearnEra وقد تتغير عند الحاجة."
+          },
+          {
+            "type": "list",
+            "text": "يتم تسجيل أيام حضورك وغيابك ونسبة إنجازك للدورة وتظهر في حسابك."
+          },
+          {
+            "type": "list",
+            "text": "لا تُصدر الشهادات إلا بعد استيفاء متطلبات الدورة. ويحق لنا إلغاء أي شهادة تم الحصول عليها بالغش أو بمخالفة هذه الشروط."
+          }
+        ]
+      },
+      {
+        "heading": "6 - المدفوعات والاسترداد",
+        "items": [
+          {
+            "type": "text",
+            "text": "في الدورات المدفوعة، يُعرض السعر وشروط الدفع قبل التسجيل. وتتم عمليات الدفع عبر مزوّدي دفع خارجيين. ويخضع استرداد المبلغ، إن وُجد، لسياسة الاسترداد المحددة لكل دورة وقت التسجيل."
+          }
+        ]
+      },
+      {
+        "heading": "7 - الملكية الفكرية",
+        "items": [
+          {
+            "type": "text",
+            "text": "جميع محتويات المنصة، بما في ذلك الدورات والفيديوهات والمواد والشعارات والتصميم، مملوكة لـ LearnEra أو لمدرّبيها أو لأصحاب التراخيص، ومحمية بالقانون. ونمنحك حقًا محدودًا وشخصيًا وغير قابل للتحويل لاستخدام المحتوى لأغراض تعلّمك الشخصي فقط. وأي استخدام آخر يتطلب موافقة كتابية منا."
+          }
+        ]
+      },
+      {
+        "heading": "8 - المحتوى الذي ترفعه",
+        "items": [
+          {
+            "type": "text",
+            "text": "إذا رفعت محتوى إلى المنصة (مثل صورة الملف الشخصي)، فإنك تؤكد أن لك الحق في ذلك وأنه لا يخالف أي قانون أو حقوق الآخرين. وتسمح لـ LearnEra بعرضه داخل المنصة بالقدر اللازم لتقديم الخدمة."
+          }
+        ]
+      },
+      {
+        "heading": "9 - إيقاف الحساب وإنهاؤه",
+        "items": [
+          {
+            "type": "text",
+            "text": "يحق لنا إيقاف حسابك أو إغلاقه إذا خالفت هذه الشروط أو أسأت استخدام المنصة. ويمكنك أيضًا طلب حذف حسابك في أي وقت بالتواصل معنا. ولا يلغي إغلاق الحساب أي حقوق أو التزامات نشأت قبله."
+          }
+        ]
+      },
+      {
+        "heading": "10 - توفر الخدمة",
+        "items": [
+          {
+            "type": "text",
+            "text": "نعمل على إبقاء المنصة متاحة، لكننا لا نضمن أنها ستعمل دائمًا دون انقطاع أو أخطاء. وقد تتوقف مؤقتًا للصيانة أو لأسباب خارجة عن إرادتنا. ويحق لنا تحسين أجزاء من الخدمة أو تغييرها أو إيقافها."
+          }
+        ]
+      },
+      {
+        "heading": "11 - إخلاء المسؤولية وحدودها",
+        "items": [
+          {
+            "type": "text",
+            "text": "تُقدَّم المنصة ومحتواها \"كما هي\". ولا نضمن نتائج محددة، مثل الحصول على وظيفة أو الوصول إلى مستوى معين، لأن ذلك يعتمد أيضًا على جهدك الشخصي. وبالقدر الذي يسمح به القانون، لا تتحمل LearnEra المسؤولية عن الخسائر غير المباشرة أو العرضية، أو عن الانقطاع الناتج عن أسباب خارجة عن إرادتنا. ولا تستبعد هذه الشروط أي مسؤولية لا يجوز استبعادها بموجب القانون المصري."
+          }
+        ]
+      },
+      {
+        "heading": "12 - الخصوصية",
+        "items": [
+          {
+            "type": "text",
+            "text": "استخدامك للمنصة يخضع أيضًا لسياسة الخصوصية الخاصة بنا، التي توضح كيف نجمع بياناتك الشخصية ونستخدمها ونحميها."
+          }
+        ]
+      },
+      {
+        "heading": "13 - التعديلات على هذه الشروط",
+        "items": [
+          {
+            "type": "text",
+            "text": "قد نحدّث هذه الشروط من وقت لآخر. ستتوفر دائمًا أحدث نسخة في هذه الصفحة مع تاريخ التحديث. واستمرارك في استخدام المنصة بعد أي تعديل يعني موافقتك على الشروط المحدّثة."
+          }
+        ]
+      },
+      {
+        "heading": "14 - القانون الواجب التطبيق وحل النزاعات",
+        "items": [
+          {
+            "type": "text",
+            "text": "تخضع هذه الشروط لقوانين جمهورية مصر العربية. وفي حال نشوء نزاع، سنحاول أولًا حله وديًا. وإذا تعذّر ذلك، فتختص المحاكم المصرية المختصة بنظره."
+          }
+        ]
+      },
+      {
+        "heading": "15 - تواصل معنا",
+        "items": [
+          {
+            "type": "text",
+            "text": "إذا كان لديك أي سؤال بخصوص هذه الشروط، تواصل معنا:"
+          },
+          {
+            "type": "text",
+            "text": "LearnEra - مصر"
+          },
+          {
+            "type": "text",
+            "text": "البريد الإلكتروني: learneracontact@gmail.com"
+          }
+        ]
+      }
+    ]
+  }
+}
