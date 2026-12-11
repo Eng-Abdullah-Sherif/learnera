@@ -117,13 +117,19 @@
       .eq("course_id", course.id);
     if (res.error) { App.toast(res.error.message, "error"); return; }
 
+    var dates = sortedDates(course.course_dates);
+    var valid = {};
+    dates.forEach(function (d) { valid[d] = true; });
+
     var present = 0, absent = 0;
     (res.data || []).forEach(function (r) {
+      /* Only sessions that are part of the course count. */
+      if (dates.length && !valid[r.session_date]) return;
       if (r.status === "present") present++;
       else if (r.status === "absent") absent++;
     });
 
-    var total = sortedDates(course.course_dates).length;
+    var total = dates.length;
     var pct = total ? Math.min(100, Math.round((present / total) * 100)) : 0;
 
     $("statsRow").innerHTML =

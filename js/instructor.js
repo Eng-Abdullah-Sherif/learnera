@@ -337,10 +337,15 @@
     if (countTag) countTag.textContent = students.length + (students.length === 1 ? " student" : " students");
     if (!students.length) { body.innerHTML = emptyBlock("No students are enrolled in your course yet."); return; }
 
-    var att = await db.from("attendance").select("student_id, status").eq("course_id", course.id);
+    var att = await db.from("attendance").select("student_id, status, session_date").eq("course_id", course.id);
     if (att.error) App.toast(att.error.message, "error");
+    var courseDates = course.course_dates || [];
+    var validDate = {};
+    courseDates.forEach(function (d) { validDate[d] = true; });
     var present = {}, absent = {};
     (att.data || []).forEach(function (r) {
+      /* Ignore any record outside the course's session dates. */
+      if (courseDates.length && !validDate[r.session_date]) return;
       if (r.status === "present") present[r.student_id] = (present[r.student_id] || 0) + 1;
       else if (r.status === "absent") absent[r.student_id] = (absent[r.student_id] || 0) + 1;
     });

@@ -22,8 +22,11 @@
 --   4. primary key           : profiles.member_id becomes the primary key
 --   5. functions             : is_admin, can_manage_course, belongs_to_course,
 --                              handle_new_user, admin_delete_account,
---                              update_my_avatar, grade_submission
---   6. indexes, RLS policies and the four storage buckets
+--                              update_my_avatar, grade_submission,
+--                              account_passwords + update_my_password
+--   6. attendance cleanup    : drops records outside the course dates, keeps
+--                              one record per student / course / session
+--   7. indexes, RLS policies and the four storage buckets
 -- ============================================================================
 
 create extension if not exists pgcrypto;
@@ -727,6 +730,26 @@ alter table public.assignments  add column if not exists author_id uuid referenc
 
 create index if not exists course_files_author_idx on public.course_files (author_id);
 create index if not exists assignments_author_idx  on public.assignments (author_id);
+
+-- ==================== 7. ATTENDANCE CLEANUP ================================
+-- Drop attendance rows recorded on a day the course does not run (the older
+-- free-text date field defaulted to today), collapse duplicates, and keep one
+-- record per student / course / session.
+delete from public.attendance a
+using public.courses c
+where a.course_id = c.id
+  and coalesce(array_length(c.course_dates, 1), 0) > 0
+  and not (a.session_date = any (c.course_dates));
+
+delete from public.attendance a
+using public.attendance b
+where a.ctid > b.ctid
+  and a.student_id = b.student_id
+  and a.session_date = b.session_date
+  and a.course_id is not distinct from b.course_id;
+
+create unique index if not exists attendance_student_course_date_key
+  on public.attendance (student_id, course_id, session_date);
 
 -- ============================================================================
 -- DEFAULT ADMIN ACCOUNT (optional)

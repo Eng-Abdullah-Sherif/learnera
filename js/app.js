@@ -112,9 +112,74 @@
     if (!sorted.length) return '<span class="badge badge-muted">No dates set</span>';
     return '<button type="button" class="badge badge-btn" data-days-btn ' +
       'data-days="' + esc(sorted.join(",")) + '" aria-haspopup="dialog">' +
+        '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15.5" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg>' +
         "Days" +
         '<span class="badge-count">' + sorted.length + "</span>" +
       "</button>";
+  }
+
+  /* Read-only month calendar for the course days: one grid per month,
+     course days filled, and the next session (first day >= today) ringed. */
+  function calendarMarkup(dates) {
+    var list = (dates || []).slice().sort();
+    if (!list.length) return '<p class="days-summary">No sessions scheduled.</p>';
+
+    var today = todayISO();
+    var pad2 = function (n) { return (n < 10 ? "0" : "") + n; };
+    var nextIso = list.filter(function (d) { return d >= today; })[0] || list[list.length - 1];
+
+    var months = [];
+    var index = {};
+    list.forEach(function (iso) {
+      var p = iso.split("-");
+      if (p.length < 3) return;
+      var key = p[0] + "-" + p[1];
+      if (!index[key]) {
+        index[key] = { year: Number(p[0]), month: Number(p[1]) - 1, days: {} };
+        months.push(index[key]);
+      }
+      index[key].days[Number(p[2])] = true;
+    });
+
+    var dows = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+    var html = '<div class="cal">';
+    months.forEach(function (m) {
+      var first = new Date(m.year, m.month, 1);
+      var daysInMonth = new Date(m.year, m.month + 1, 0).getDate();
+      var lead = (first.getDay() + 6) % 7;
+      var cells = "";
+      for (var b = 0; b < lead; b++) cells += '<span class="cal-cell is-blank"></span>';
+      for (var day = 1; day <= daysInMonth; day++) {
+        var iso = m.year + "-" + pad2(m.month + 1) + "-" + pad2(day);
+        var cls = "cal-cell";
+        if (m.days[day]) cls += " is-session";
+        if (iso === nextIso) cls += " is-next";
+        if (iso === today) cls += " is-today";
+        cells += '<span class="' + cls + '">' + day + "</span>";
+      }
+      html +=
+        '<div class="cal-month">' +
+          '<div class="cal-month-name">' +
+            first.toLocaleDateString("en-GB", { month: "long" }) + " " + m.year +
+          "</div>" +
+          '<div class="cal-grid">' +
+            dows.map(function (n) { return '<span class="cal-dow">' + n + "</span>"; }).join("") +
+            cells +
+          "</div>" +
+        "</div>";
+    });
+    html += "</div>";
+
+    html +=
+      '<div class="cal-legend">' +
+        '<span class="cal-key"><span class="cal-swatch is-session"></span>' +
+          list.length + (list.length === 1 ? " session" : " sessions") +
+        "</span>" +
+        '<span class="cal-key"><span class="cal-swatch is-next"></span>' +
+          "Next session · " + esc(dateLabel(nextIso)) +
+        "</span>" +
+      "</div>";
+    return html;
   }
 
   /* Shared "Days" modal, created on demand so every page gets it for free. */
@@ -155,14 +220,7 @@
       var dates = (btn.getAttribute("data-days") || "").split(",").filter(Boolean).sort();
       var modal = ensureDaysModal();
       var body = modal.querySelector("#daysModalBody");
-      var count = dates.length;
-      body.innerHTML =
-        '<p class="days-summary">' + count + (count === 1 ? " session" : " sessions") + "</p>" +
-        '<div class="days-list">' +
-          dates.map(function (d) {
-            return '<div class="days-item"><span class="days-dot"></span>' + esc(dateLabel(d)) + "</div>";
-          }).join("") +
-        "</div>";
+      body.innerHTML = calendarMarkup(dates);
       openModal("daysModal");
     });
   }

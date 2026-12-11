@@ -433,17 +433,23 @@
 
   /* Student: attendance days, absence days and completion percentage. */
   async function studentDetail(a) {
-    var q = db.from("attendance").select("status").eq("student_id", a.id);
+    var course = a.course_id ? state.courses.find(function (c) { return c.id === a.course_id; }) : null;
+    var dates = (course && course.course_dates) ? course.course_dates : [];
+    var valid = {};
+    dates.forEach(function (d) { valid[d] = true; });
+
+    var q = db.from("attendance").select("status, session_date").eq("student_id", a.id);
     if (a.course_id) q = q.eq("course_id", a.course_id);
     var res = await q;
     if (res.error) App.toast(res.error.message, "error");
     var present = 0, absent = 0;
     (res.data || []).forEach(function (r) {
+      /* Only sessions that are part of the course count. */
+      if (dates.length && !valid[r.session_date]) return;
       if (r.status === "present") present++;
       else if (r.status === "absent") absent++;
     });
-    var course = a.course_id ? state.courses.find(function (c) { return c.id === a.course_id; }) : null;
-    var total = course ? (course.course_dates || []).length : 0;
+    var total = dates.length;
     var pct = total ? Math.min(100, Math.round((present / total) * 100)) : 0;
     return '<h3 class="acc-detail-sub">Attendance</h3>' +
       '<div class="stats-inline">' +
