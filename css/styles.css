@@ -915,6 +915,67 @@ button.hero-course:hover { background: var(--surface-2); border-color: var(--bor
   padding-top: 18px;
   border-top: 1px solid var(--border);
 }
+/* Checkbox that reveals the password fields as plain text. */
+.show-pass {
+  display: inline-flex; align-items: center; gap: 8px;
+  margin: 12px 0; font-size: 0.86rem; color: var(--muted); cursor: pointer;
+}
+.show-pass input { width: 15px; height: 15px; accent-color: var(--violet); cursor: pointer; }
+
+/* --- Upload progress ----------------------------------------------------- */
+/* Floating bar showing the completion percentage of a file upload. */
+.upload-progress {
+  position: fixed;
+  left: 50%;
+  bottom: 26px;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 300px;
+  max-width: min(460px, 92vw);
+  padding: 12px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--border-strong);
+  background: rgba(16, 14, 38, 0.97);
+  box-shadow: var(--shadow);
+  opacity: 0;
+  transform: translate(-50%, 18px);
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.upload-progress.is-open { opacity: 1; transform: translate(-50%, 0); }
+.upload-progress-title {
+  flex: 0 1 auto;
+  max-width: 160px;
+  font-size: 0.85rem;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.upload-progress-bar {
+  flex: 1 1 auto;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.upload-progress-bar > span {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--violet), var(--cyan));
+  transition: width 0.15s linear;
+}
+.upload-progress-pct {
+  flex: 0 0 auto;
+  min-width: 40px;
+  text-align: right;
+  font-size: 0.82rem;
+  font-weight: 650;
+}
 .form-success {
   margin-bottom: 12px;
   padding: 10px 13px;

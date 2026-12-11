@@ -1,6 +1,6 @@
 /* ============================================================================
    LearnEra - admin dashboard
-   Sections: Courses, Accounts, Course files, Assignments, Certificates
+   Sections: Courses, Accounts, Certificates
    ========================================================================== */
 (function () {
   "use strict";
@@ -12,10 +12,7 @@
     accounts: [],
     coordCounts: {},
     coordCourses: {},
-    certificates: [],
-    courseFiles: [],
-    assignments: [],
-    assignmentCounts: {}
+    certificates: []
   };
   var $ = function (id) { return document.getElementById(id); };
 
@@ -148,10 +145,6 @@
     $("certStudent").innerHTML = '<option value="">Select a student…</option>';
     $("certStudent").disabled = true;
 
-    keepValue($("filesCourse"), state.courses.length ? options : '<option value="">No courses yet</option>');
-    keepValue($("assignmentsCourse"), state.courses.length ? options : '<option value="">No courses yet</option>');
-    keepValue($("fileCourse"), '<option value="">Select a course…</option>' + options);
-    keepValue($("assignmentCourse"), '<option value="">Select a course…</option>' + options);
     keepValue($("accountsFilter"), '<option value="">All accounts</option>' + options);
 
     renderCourseChips($("accCoordCourses"), []);
@@ -509,7 +502,7 @@
     if (file.size > 3 * 1024 * 1024) throw new Error("Profile picture must be smaller than 3 MB.");
     var prepared = await App.resizeAvatar(file);
     var path = prefix + "-" + Date.now() + "-" + sanitizeName(prepared.name);
-    var up = await db.storage.from(App.AVATAR_BUCKET).upload(path, prepared, { cacheControl: "3600" });
+    var up = await App.uploadWithProgress(App.AVATAR_BUCKET, path, prepared);
     if (up.error) throw new Error("Picture upload failed: " + up.error.message);
     return db.storage.from(App.AVATAR_BUCKET).getPublicUrl(path).data.publicUrl;
   }
@@ -779,7 +772,7 @@
     busy(btn, true, "Uploading…");
     try {
       var path = courseId + "/" + studentId + "/" + Date.now() + "-" + sanitizeName(file.name);
-      var up = await db.storage.from(App.CERTIFICATE_BUCKET).upload(path, file, { cacheControl: "3600" });
+      var up = await App.uploadWithProgress(App.CERTIFICATE_BUCKET, path, file);
       if (up.error) throw new Error("Upload failed: " + up.error.message);
 
       var ins = await db.from("certificates").insert({
@@ -822,252 +815,13 @@
     App.toast("Certificate deleted.", "success");
   }
 
-  /* ======================= Course files ======================= */
-  async function loadCourseFiles() {
-    var list = $("filesList");
-    var courseId = $("filesCourse").value;
-    if (!courseId) {
-      state.courseFiles = [];
-      $("navCountFiles").textContent = 0;
-      list.innerHTML = emptyBlock("Choose a course to see its files.");
-      return;
-    }
-    var res = await db.from("course_files")
-      .select("id, title, file_path, uploaded_at")
-      .eq("course_id", courseId)
-      .order("uploaded_at", { ascending: false });
-    if (res.error) { list.innerHTML = emptyBlock(res.error.message); return; }
-    state.courseFiles = res.data || [];
-    $("navCountFiles").textContent = state.courseFiles.length;
-    renderCourseFiles();
-  }
-
-  function renderCourseFiles() {
-    var list = $("filesList");
-    if (!state.courseFiles.length) {
-      list.innerHTML = emptyBlock('No files yet. Use "Upload file" to share one.');
-      return;
-    }
-    list.innerHTML = state.courseFiles.map(function (f) {
-      return '<div class="row">' +
-        '<div class="row-main row-grow">' +
-          '<span class="title">' + App.esc(f.title) + "</span>" +
-          '<span class="sub">Uploaded ' + App.fmtDate(f.uploaded_at) + "</span>" +
-        "</div>" +
-        '<div class="row-actions">' +
-          '<button type="button" class="btn btn-sm" data-download-file="' + App.esc(f.file_path) + '">Download</button>' +
-          '<button type="button" class="btn btn-sm btn-danger" data-del-file="' + f.id + '">Delete</button>' +
-        "</div></div>";
-    }).join("");
-  }
-
-  async function onSubmitFile(e) {
-    e.preventDefault();
-    var errBox = $("fileError");
-    setError(errBox, "");
-    var courseId = $("fileCourse").value;
-    var title = $("fileTitle").value.trim();
-    var file = $("fileFile").files[0];
-    if (!courseId) return setError(errBox, "Choose a course.");
-    if (!title) return setError(errBox, "Enter a title.");
-    if (!file) return setError(errBox, "Choose a file.");
-    if (file.size > 25 * 1024 * 1024) return setError(errBox, "File must be smaller than 25 MB.");
-
-    var btn = $("fileSubmit");
-    busy(btn, true, "Uploading…");
-    try {
-      var path = courseId + "/" + Date.now() + "-" + sanitizeName(file.name);
-      var up = await db.storage.from(App.COURSE_FILE_BUCKET).upload(path, file, { cacheControl: "3600" });
-      if (up.error) throw new Error("Upload failed: " + up.error.message);
-      var ins = await db.from("course_files").insert({ course_id: courseId, title: title, file_path: path, author_id: state.profile.id });
-      if (ins.error) throw new Error("File uploaded, but saving the record failed: " + ins.error.message);
-
-      e.target.reset();
-      $("filesCourse").value = courseId;
-      App.closeModal("fileModal");
-      await loadAll();
-      App.toast("File uploaded.", "success");
-    } catch (err) {
-      setError(errBox, err.message);
-    } finally {
-      busy(btn, false, "Upload file");
-    }
-  }
-
-  async function deleteCourseFile(id) {
-    var f = state.courseFiles.find(function (x) { return x.id === id; });
-    if (!f) return;
-    if (!confirm('Delete "' + f.title + '"?')) return;
-    await db.storage.from(App.COURSE_FILE_BUCKET).remove([f.file_path]);
-    var res = await db.from("course_files").delete().eq("id", id);
-    if (res.error) return App.toast(res.error.message, "error");
-    await loadCourseFiles();
-    App.toast("File deleted.", "success");
-  }
-
-  /* ======================= Assignments ======================= */
-  async function loadAssignments() {
-    var list = $("assignmentsList");
-    var courseId = $("assignmentsCourse").value;
-    if (!courseId) {
-      state.assignments = [];
-      state.assignmentCounts = {};
-      $("navCountAssignments").textContent = 0;
-      list.innerHTML = emptyBlock("Choose a course to see its assignments.");
-      return;
-    }
-    var res = await db.from("assignments")
-      .select("id, title, description, file_path, due_date, created_at")
-      .eq("course_id", courseId)
-      .order("created_at", { ascending: false });
-    if (res.error) { list.innerHTML = emptyBlock(res.error.message); return; }
-    state.assignments = res.data || [];
-
-    state.assignmentCounts = {};
-    if (state.assignments.length) {
-      var ids = state.assignments.map(function (a) { return a.id; });
-      var subs = await db.from("assignment_submissions").select("assignment_id").in("assignment_id", ids);
-      if (subs.error) App.toast(subs.error.message, "error");
-      (subs.data || []).forEach(function (s) {
-        state.assignmentCounts[s.assignment_id] = (state.assignmentCounts[s.assignment_id] || 0) + 1;
-      });
-    }
-    $("navCountAssignments").textContent = state.assignments.length;
-    renderAssignments();
-  }
-
-  function renderAssignments() {
-    var list = $("assignmentsList");
-    if (!state.assignments.length) {
-      list.innerHTML = emptyBlock('No assignments yet. Use "Add assignment" to create one.');
-      return;
-    }
-    list.innerHTML = state.assignments.map(function (a) {
-      var count = state.assignmentCounts[a.id] || 0;
-      var actions = "";
-      if (a.file_path) {
-        actions += '<button type="button" class="btn btn-sm" data-download-file="' + App.esc(a.file_path) + '">Attachment</button>';
-      }
-      actions += '<button type="button" class="btn btn-sm" data-subs="' + a.id + '">Submissions (' + count + ")</button>";
-      actions += '<button type="button" class="btn btn-sm btn-danger" data-del-assignment="' + a.id + '">Delete</button>';
-      return '<div class="row row-clickable" data-assignment-id="' + App.esc(a.id) + '" style="flex-direction:column;align-items:stretch;gap:10px">' +
-        '<div class="row">' +
-          '<div class="row-main row-grow">' +
-            '<span class="title">' + App.esc(a.title) + "</span>" +
-            '<span class="sub">' + (a.due_date ? "Due " + App.fmtDate(a.due_date) : "No due date") + "</span>" +
-          "</div>" +
-          '<div class="row-actions">' + actions + "</div>" +
-        "</div>" +
-      "</div>";
-    }).join("");
-  }
-
-  async function onSubmitAssignment(e) {
-    e.preventDefault();
-    var errBox = $("assignmentError");
-    setError(errBox, "");
-    var courseId = $("assignmentCourse").value;
-    var title = $("assignmentTitle").value.trim();
-    var file = $("assignmentFile").files[0];
-    if (!courseId) return setError(errBox, "Choose a course.");
-    if (!title) return setError(errBox, "Enter a title.");
-    if (file && file.size > 25 * 1024 * 1024) return setError(errBox, "Attachment must be smaller than 25 MB.");
-
-    var btn = $("assignmentSubmit");
-    busy(btn, true, "Saving…");
-    try {
-      var filePath = null;
-      if (file) {
-        var path = courseId + "/assignments/" + Date.now() + "-" + sanitizeName(file.name);
-        var up = await db.storage.from(App.COURSE_FILE_BUCKET).upload(path, file, { cacheControl: "3600" });
-        if (up.error) throw new Error("Upload failed: " + up.error.message);
-        filePath = path;
-      }
-      var ins = await db.from("assignments").insert({
-        course_id: courseId,
-        title: title,
-        description: $("assignmentDescription").value.trim() || null,
-        due_date: $("assignmentDue").value || null,
-        file_path: filePath,
-        author_id: state.profile.id
-      });
-      if (ins.error) throw new Error(ins.error.message);
-
-      e.target.reset();
-      $("assignmentsCourse").value = courseId;
-      App.closeModal("assignmentModal");
-      await loadAll();
-      App.toast("Assignment created.", "success");
-    } catch (err) {
-      setError(errBox, err.message);
-    } finally {
-      busy(btn, false, "Create assignment");
-    }
-  }
-
-  async function deleteAssignment(id) {
-    var a = state.assignments.find(function (x) { return x.id === id; });
-    if (!a) return;
-    if (!confirm('Delete assignment "' + a.title + '"? Student submissions for it are removed too.')) return;
-    if (a.file_path) await db.storage.from(App.COURSE_FILE_BUCKET).remove([a.file_path]);
-    var res = await db.from("assignments").delete().eq("id", id);
-    if (res.error) return App.toast(res.error.message, "error");
-    await loadAssignments();
-    App.toast("Assignment deleted.", "success");
-  }
-
-  async function openSubmissions(assignmentId) {
-    var a = state.assignments.find(function (x) { return x.id === assignmentId; });
-    $("submissionsTitle").textContent = a ? "Submissions — " + a.title : "Submissions";
-    var body = $("submissionsBody");
-    body.innerHTML = emptyBlock("Loading…");
-
-    var res = await db.from("assignment_submissions")
-      .select("id, file_path, submitted_at, student_id, students:student_id(full_name, email)")
-      .eq("assignment_id", assignmentId)
-      .order("submitted_at", { ascending: false });
-    if (res.error) { body.innerHTML = emptyBlock(res.error.message); return; }
-
-    var rows = res.data || [];
-    if (!rows.length) { body.innerHTML = emptyBlock("No student has submitted a solution yet."); return; }
-
-    body.innerHTML = '<div class="list">' + rows.map(function (s) {
-      var name = s.students ? s.students.full_name : "Unknown student";
-      return '<div class="row">' +
-        '<span class="avatar avatar-md avatar-fallback">' + App.esc(App.initials(name)) + "</span>" +
-        '<div class="row-main row-grow">' +
-          '<span class="title">' + App.esc(name) + "</span>" +
-          '<span class="sub">Submitted ' + App.fmtDate(s.submitted_at) + "</span>" +
-        "</div>" +
-        '<div class="row-actions">' +
-          '<button type="button" class="btn btn-sm" data-download-submission="' + App.esc(s.file_path) + '">Download</button>' +
-        "</div></div>";
-    }).join("") + "</div>";
-    App.openModal("submissionsModal");
-  }
-
-  /* ======================= Shared file download ======================= */
-  async function download(bucket, path, btn) {
-    var label = btn.textContent;
-    btn.disabled = true;
-    btn.innerHTML = '<span class="spinner"></span>';
-    var res = await db.storage.from(bucket).createSignedUrl(path, 300);
-    btn.disabled = false;
-    btn.textContent = label;
-    if (res.error) return App.toast("Could not open the file: " + res.error.message, "error");
-    window.open(res.data.signedUrl, "_blank", "noopener");
-  }
-
   /* ======================= Data + events ======================= */
   async function loadAll() {
     await loadCourses();
     await Promise.all([loadAccounts(), loadCertificates()]);
-    await Promise.all([loadCourseFiles(), loadAssignments()]);
     App.setNotifications([
       { title: state.courses.length + " courses", text: "Courses created so far." },
       { title: state.accounts.length + " accounts", text: "Students, coordinators and instructors." },
-      { title: state.courseFiles.length + " course files", text: "Materials shared with a course." },
-      { title: state.assignments.length + " assignments", text: "Homework sent to a course." },
       { title: state.certificates.length + " certificates", text: "Certificate files issued so far." }
     ]);
   }
@@ -1164,49 +918,6 @@
       if (openBtn) return openCertificate(openBtn.dataset.openCert);
       var delBtn = e.target.closest("[data-del-cert]");
       if (delBtn) return deleteCertificate(delBtn.dataset.delCert);
-    });
-
-    /* Course files */
-    $("filesCourse").addEventListener("change", loadCourseFiles);
-    $("addFileBtn").addEventListener("click", function () {
-      setError($("fileError"), "");
-      $("fileForm").reset();
-      if ($("filesCourse").value) $("fileCourse").value = $("filesCourse").value;
-      App.openModal("fileModal");
-    });
-    $("fileForm").addEventListener("submit", onSubmitFile);
-    $("filesList").addEventListener("click", function (e) {
-      var dl = e.target.closest("[data-download-file]");
-      if (dl) return download(App.COURSE_FILE_BUCKET, dl.dataset.downloadFile, dl);
-      var del = e.target.closest("[data-del-file]");
-      if (del) return deleteCourseFile(del.dataset.delFile);
-    });
-
-    /* Assignments */
-    $("assignmentsCourse").addEventListener("change", loadAssignments);
-    $("addAssignmentBtn").addEventListener("click", function () {
-      setError($("assignmentError"), "");
-      $("assignmentForm").reset();
-      if ($("assignmentsCourse").value) $("assignmentCourse").value = $("assignmentsCourse").value;
-      App.openModal("assignmentModal");
-    });
-    $("assignmentForm").addEventListener("submit", onSubmitAssignment);
-    $("assignmentsList").addEventListener("click", function (e) {
-      var dl = e.target.closest("[data-download-file]");
-      if (dl) return download(App.COURSE_FILE_BUCKET, dl.dataset.downloadFile, dl);
-      var subs = e.target.closest("[data-subs]");
-      if (subs) return openSubmissions(subs.dataset.subs);
-      var del = e.target.closest("[data-del-assignment]");
-      if (del) return deleteAssignment(del.dataset.delAssignment);
-      var row = e.target.closest("[data-assignment-id]");
-      if (row) {
-        var a = state.assignments.find(function (x) { return x.id === row.dataset.assignmentId; });
-        if (a) App.openAssignmentDetail(a, { courseId: $("assignmentsCourse").value, showRoster: true });
-      }
-    });
-    $("submissionsBody").addEventListener("click", function (e) {
-      var dl = e.target.closest("[data-download-submission]");
-      if (dl) return download(App.SUBMISSION_BUCKET, dl.dataset.downloadSubmission, dl);
     });
   }
 

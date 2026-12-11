@@ -290,7 +290,7 @@
       }
 
       var path = assignmentId + "/" + profile.id + "/" + Date.now() + "-" + sanitizeName(file.name);
-      var up = await db.storage.from(App.SUBMISSION_BUCKET).upload(path, file, { cacheControl: "3600" });
+      var up = await App.uploadWithProgress(App.SUBMISSION_BUCKET, path, file);
       if (up.error) throw new Error("Upload failed: " + up.error.message);
 
       var save = await db.from("assignment_submissions").upsert({

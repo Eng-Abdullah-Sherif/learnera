@@ -595,6 +595,7 @@
             '<div class="field"><label for="setPass2">Confirm password</label>' +
               '<input class="input" type="password" id="setPass2" minlength="6" autocomplete="new-password" placeholder="Repeat it"></div>' +
           "</div>" +
+          '<label class="show-pass"><input type="checkbox" id="setShowPass"> Show password</label>' +
           '<button type="button" class="btn btn-primary" id="setPassBtn">Change password</button>' +
         "</div>" +
         '<div class="modal-foot"><button type="button" class="btn" data-close="settingsModal">Close</button></div>' +
@@ -612,6 +613,11 @@
       settingsDragger.setImage(URL.createObjectURL(file));
     });
     $s("setPictureBtn").addEventListener("click", savePicture);
+    $s("setShowPass").addEventListener("change", function () {
+      var type = this.checked ? "text" : "password";
+      $s("setPass1").type = type;
+      $s("setPass2").type = type;
+    });
     $s("setPassBtn").addEventListener("click", savePassword);
   }
 
@@ -621,6 +627,9 @@
     setSettingsMessage("", "");
     document.getElementById("setPass1").value = "";
     document.getElementById("setPass2").value = "";
+    document.getElementById("setShowPass").checked = false;
+    document.getElementById("setPass1").type = "password";
+    document.getElementById("setPass2").type = "password";
     document.getElementById("setAvatarFile").value = "";
 
     settingsDragger.setImage(currentProfile.avatar_url || "");
@@ -643,7 +652,7 @@
     if (file) {
       upload = resizeAvatar(file).then(function (prepared) {
         var path = currentProfile.id + "/" + Date.now() + "-" + sanitizeFilename(prepared.name);
-        return db.storage.from(AVATAR_BUCKET).upload(path, prepared, { cacheControl: "3600" }).then(function (up) {
+        return uploadWithProgress(AVATAR_BUCKET, path, prepared).then(function (up) {
           if (up.error) throw new Error("Picture upload failed: " + up.error.message);
           return db.storage.from(AVATAR_BUCKET).getPublicUrl(path).data.publicUrl;
         });
@@ -717,6 +726,103 @@
         "<span>" + esc(item.text) + "</span></span></div>";
     }).join("");
     if (dot) dot.hidden = false;
+  }
+
+  /* --- Uploads with progress ---------------------------------------------- */
+  /* A floating bar that reports how much of a file has been sent. */
+  function uploadProgress(label) {
+    var el = document.getElementById("uploadProgress");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "uploadProgress";
+      el.className = "upload-progress";
+      el.innerHTML =
+        '<span class="upload-progress-title"></span>' +
+        '<span class="upload-progress-bar"><span></span></span>' +
+        '<span class="upload-progress-pct">0%</span>';
+      document.body.appendChild(el);
+    }
+    var title = el.querySelector(".upload-progress-title");
+    var fill = el.querySelector(".upload-progress-bar > span");
+    var pct = el.querySelector(".upload-progress-pct");
+    title.textContent = label || "Uploading…";
+    fill.style.width = "0%";
+    pct.textContent = "0%";
+    el.classList.add("is-open");
+
+    return {
+      update: function (value) {
+        var p = Math.max(0, Math.min(100, Math.round(Number(value) || 0)));
+        fill.style.width = p + "%";
+        pct.textContent = p + "%";
+      },
+      close: function () { el.classList.remove("is-open"); }
+    };
+  }
+
+  /* Supabase's storage upload() runs through fetch and cannot report progress,
+     so this talks to the storage REST endpoint through XMLHttpRequest instead.
+     It resolves with the same { data, error } shape as the SDK, which keeps the
+     callers' existing error checks unchanged. */
+  function uploadWithProgress(bucket, path, file, onProgress) {
+    var name = (file && file.name) ? file.name : "file";
+    var bar = uploadProgress("Uploading " + name + "…");
+    var base = String(cfg.SUPABASE_URL || "").replace(/\/+$/, "");
+    var url = base + "/storage/v1/object/" + bucket + "/" + path;
+
+    return db.auth.getSession().then(function (res) {
+      var session = res && res.data ? res.data.session : null;
+      var token = session ? session.access_token : cfg.SUPABASE_ANON_KEY;
+
+      return new Promise(function (resolve) {
+        var settled = false;
+        function finish(result) {
+          if (settled) return;
+          settled = true;
+          bar.close();
+          resolve(result);
+        }
+
+        var xhr = new XMLHttpRequest();
+        xhr.open("POST", url, true);
+        xhr.setRequestHeader("authorization", "Bearer " + token);
+        xhr.setRequestHeader("apikey", cfg.SUPABASE_ANON_KEY);
+        xhr.setRequestHeader("cache-control", "max-age=3600");
+        xhr.setRequestHeader("x-upsert", "false");
+        if (file && file.type) xhr.setRequestHeader("content-type", file.type);
+
+        if (xhr.upload) {
+          xhr.upload.onprogress = function (e) {
+            if (!e.lengthComputable) return;
+            var p = Math.round((e.loaded / e.total) * 100);
+            bar.update(p);
+            if (onProgress) onProgress(p);
+          };
+        }
+        xhr.onload = function () {
+          if (xhr.status >= 200 && xhr.status < 300) {
+            var data = null;
+            try { data = JSON.parse(xhr.responseText); } catch (err) { data = {}; }
+            finish({ data: data, error: null });
+            return;
+          }
+          var message = "";
+          try {
+            var body = JSON.parse(xhr.responseText);
+            message = body.message || body.error || "";
+          } catch (err) { message = xhr.responseText; }
+          finish({ data: null, error: { message: message || ("Upload failed (" + xhr.status + ")") } });
+        };
+        xhr.onerror = function () {
+          finish({ data: null, error: { message: "Network error while uploading the file." } });
+        };
+        xhr.onabort = function () {
+          finish({ data: null, error: { message: "Upload cancelled." } });
+        };
+
+        xhr.send(file);
+      });
+    });
   }
 
   /* --- Student view ------------------------------------------------------- */
@@ -1065,6 +1171,7 @@
     SUBMISSION_BUCKET: SUBMISSION_BUCKET,
     ROLES: ROLES,
     esc: esc,
+    uploadWithProgress: uploadWithProgress,
     initials: initials,
     roleLabel: roleLabel,
     byMemberId: byMemberId,

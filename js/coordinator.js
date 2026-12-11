@@ -394,7 +394,7 @@
     busy(btn, true, "Uploading…");
     try {
       var path = courseId + "/" + Date.now() + "-" + sanitizeName(file.name);
-      var up = await db.storage.from(App.COURSE_FILE_BUCKET).upload(path, file, { cacheControl: "3600" });
+      var up = await App.uploadWithProgress(App.COURSE_FILE_BUCKET, path, file);
       if (up.error) throw new Error("Upload failed: " + up.error.message);
       var ins = await db.from("course_files").insert({ course_id: courseId, title: title, file_path: path, author_id: profile.id });
       if (ins.error) throw new Error("File uploaded, but saving the record failed: " + ins.error.message);

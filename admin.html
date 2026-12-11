@@ -24,12 +24,6 @@
         <button type="button" class="nav-item" data-section="accounts" role="tab" aria-selected="false">
           Accounts <span class="nav-count" id="navCountAccounts">0</span>
         </button>
-        <button type="button" class="nav-item" data-section="files" role="tab" aria-selected="false">
-          Course files <span class="nav-count" id="navCountFiles">0</span>
-        </button>
-        <button type="button" class="nav-item" data-section="assignments" role="tab" aria-selected="false">
-          Assignments <span class="nav-count" id="navCountAssignments">0</span>
-        </button>
         <button type="button" class="nav-item" data-section="certificates" role="tab" aria-selected="false">
           Certificates <span class="nav-count" id="navCountCerts">0</span>
         </button>
@@ -65,36 +59,6 @@
             </div>
           </div>
           <div class="list" id="accountsList"></div>
-        </section>
-
-        <!-- ===================== Course files ===================== -->
-        <section class="section" id="section-files">
-          <div class="section-head">
-            <div>
-              <h2>Course files</h2>
-            </div>
-            <button type="button" class="btn btn-primary" id="addFileBtn">+ Upload file</button>
-          </div>
-          <div class="field" style="max-width:360px">
-            <label for="filesCourse">Course</label>
-            <select class="select" id="filesCourse"></select>
-          </div>
-          <div class="list" id="filesList"></div>
-        </section>
-
-        <!-- ===================== Assignments ===================== -->
-        <section class="section" id="section-assignments">
-          <div class="section-head">
-            <div>
-              <h2>Assignments</h2>
-            </div>
-            <button type="button" class="btn btn-primary" id="addAssignmentBtn">+ Add assignment</button>
-          </div>
-          <div class="field" style="max-width:360px">
-            <label for="assignmentsCourse">Course</label>
-            <select class="select" id="assignmentsCourse"></select>
-          </div>
-          <div class="list" id="assignmentsList"></div>
         </section>
 
         <!-- ===================== Certificates ===================== -->
@@ -357,100 +321,6 @@
           <button type="submit" class="btn btn-primary" id="certSubmit">Upload certificate</button>
         </div>
       </form>
-    </div>
-  </div>
-
-  <!-- ====================== Upload course file ====================== -->
-  <div class="modal" id="fileModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="fileModalTitle">
-    <div class="modal-card">
-      <div class="modal-head">
-        <h2 id="fileModalTitle">Upload course file</h2>
-        <button type="button" class="icon-btn" data-close="fileModal" aria-label="Close">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
-        </button>
-      </div>
-      <form id="fileForm" novalidate>
-        <div class="modal-body">
-          <p class="form-error" id="fileError" hidden></p>
-          <div class="field">
-            <label for="fileCourse">Course</label>
-            <select class="select" id="fileCourse" required></select>
-          </div>
-          <div class="field">
-            <label for="fileTitle">Title</label>
-            <input class="input" id="fileTitle" maxlength="140" placeholder="e.g. Week 3 slides" required>
-          </div>
-          <div class="field">
-            <label for="fileFile">File</label>
-            <input type="file" id="fileFile" required>
-            <span class="hint">Any file type, up to 25 MB.</span>
-          </div>
-        </div>
-        <div class="modal-foot">
-          <button type="button" class="btn" data-close="fileModal">Cancel</button>
-          <button type="submit" class="btn btn-primary" id="fileSubmit">Upload file</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- ======================= Add assignment ======================= -->
-  <div class="modal" id="assignmentModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="assignmentModalTitle">
-    <div class="modal-card modal-lg">
-      <div class="modal-head">
-        <h2 id="assignmentModalTitle">Add assignment</h2>
-        <button type="button" class="icon-btn" data-close="assignmentModal" aria-label="Close">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
-        </button>
-      </div>
-      <form id="assignmentForm" novalidate>
-        <div class="modal-body">
-          <p class="form-error" id="assignmentError" hidden></p>
-          <div class="field">
-            <label for="assignmentCourse">Course</label>
-            <select class="select" id="assignmentCourse" required></select>
-          </div>
-          <div class="field">
-            <label for="assignmentTitle">Title</label>
-            <input class="input" id="assignmentTitle" maxlength="140" placeholder="e.g. Homework 1" required>
-          </div>
-          <div class="field">
-            <label for="assignmentDescription">Description</label>
-            <textarea class="textarea" id="assignmentDescription" maxlength="800" placeholder="Instructions for the students"></textarea>
-          </div>
-          <div class="field-row">
-            <div class="field">
-              <label for="assignmentDue">Due date</label>
-              <input class="input" type="date" id="assignmentDue">
-            </div>
-            <div class="field">
-              <label for="assignmentFile">Attachment</label>
-              <input type="file" id="assignmentFile">
-            </div>
-          </div>
-          <span class="hint">Attachment and due date are optional.</span>
-        </div>
-        <div class="modal-foot">
-          <button type="button" class="btn" data-close="assignmentModal">Cancel</button>
-          <button type="submit" class="btn btn-primary" id="assignmentSubmit">Create assignment</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- ======================= Submissions ======================= -->
-  <div class="modal" id="submissionsModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="submissionsTitle">
-    <div class="modal-card modal-lg">
-      <div class="modal-head">
-        <h2 id="submissionsTitle">Submissions</h2>
-        <button type="button" class="icon-btn" data-close="submissionsModal" aria-label="Close">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
-        </button>
-      </div>
-      <div class="modal-body" id="submissionsBody"></div>
-      <div class="modal-foot">
-        <button type="button" class="btn" data-close="submissionsModal">Close</button>
-      </div>
     </div>
   </div>
 
