@@ -17,37 +17,57 @@
 
     <section class="card" id="courseCard" style="margin-bottom:18px"></section>
 
-    <div class="grid grid-2">
-      <section class="card" id="filesCard">
-        <div class="section-head">
-          <div>
-            <h2>Course files</h2>
-          </div>
-          <button type="button" class="btn btn-primary" id="addFileBtn">+ Upload file</button>
-        </div>
-        <div id="filesBody"></div>
-      </section>
+    <div class="app-layout">
+      <aside class="side-nav" role="tablist" aria-label="Instructor sections">
+        <span class="side-title">Manage</span>
+        <button type="button" class="nav-item active" data-section="dashboard" role="tab" aria-selected="true">
+          Dashboard
+        </button>
+        <button type="button" class="nav-item" data-section="students" role="tab" aria-selected="false">
+          Students
+        </button>
+      </aside>
 
-      <section class="card" id="assignmentsCard">
-        <div class="section-head">
-          <div>
-            <h2>Assignments</h2>
-          </div>
-          <button type="button" class="btn btn-primary" id="addAssignmentBtn">+ Add assignment</button>
-        </div>
-        <div id="assignmentsBody"></div>
-      </section>
-    </div>
+      <div class="content">
+        <!-- ======================= Dashboard ======================= -->
+        <section class="section active" id="section-dashboard">
+          <div class="grid grid-2">
+            <section class="card" id="filesCard">
+              <div class="section-head">
+                <div>
+                  <h2>Course files</h2>
+                </div>
+                <button type="button" class="btn btn-primary" id="addFileBtn">+ Upload file</button>
+              </div>
+              <div id="filesBody"></div>
+            </section>
 
-    <section class="card" id="studentsCard" style="margin-top:18px">
-      <div class="section-head">
-        <div>
-          <h2>Students</h2>
-        </div>
-        <span class="badge badge-muted" id="studentsCount">0 students</span>
+            <section class="card" id="assignmentsCard">
+              <div class="section-head">
+                <div>
+                  <h2>Assignments</h2>
+                </div>
+                <button type="button" class="btn btn-primary" id="addAssignmentBtn">+ Add assignment</button>
+              </div>
+              <div id="assignmentsBody"></div>
+            </section>
+          </div>
+        </section>
+
+        <!-- ======================= Students ======================= -->
+        <section class="section" id="section-students">
+          <section class="card" id="studentsCard">
+            <div class="section-head">
+              <div>
+                <h2>Students</h2>
+              </div>
+              <span class="badge badge-muted" id="studentsCount">0 students</span>
+            </div>
+            <div id="studentsBody"></div>
+          </section>
+        </section>
       </div>
-      <div id="studentsBody"></div>
-    </section>
+    </div>
   </main>
 
   <!-- ====================== Upload course file ====================== -->

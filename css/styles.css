@@ -1228,6 +1228,58 @@ button.hero-course:hover { background: var(--surface-2); border-color: var(--bor
   .roster-pct { text-align: right; }
 }
 
+/* --- Students attendance table ------------------------------------------- */
+.att-table-scroll {
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+.att-table {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+  font-size: 0.85rem;
+}
+.att-table th,
+.att-table td {
+  border-bottom: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  padding: 8px 10px;
+  text-align: left;
+  white-space: nowrap;
+}
+.att-table th:last-child,
+.att-table td:last-child { border-right: 0; }
+.att-table tbody tr:last-child td { border-bottom: 0; }
+
+.att-th-name,
+.att-name {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: #14122a;
+  min-width: 220px;
+}
+.att-th-name { font-weight: 650; }
+.att-name .title { display: block; font-weight: 600; }
+.att-name .sub { display: block; color: var(--muted); font-size: 0.8rem; }
+
+.att-th-date {
+  text-align: center;
+  font-weight: 600;
+  color: var(--muted);
+}
+.att-cell {
+  width: 64px;
+  min-width: 64px;
+  height: 40px;
+  padding: 0 !important;
+}
+.att-cell.is-present { background: rgba(52, 211, 153, 0.32); }
+.att-cell.is-absent { background: rgba(251, 113, 133, 0.32); }
+.att-cell.is-none { background: transparent; }
+
 /* --- Reduced motion ------------------------------------------------------ */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

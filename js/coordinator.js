@@ -54,6 +54,7 @@
         document.querySelectorAll(".section").forEach(function (s) {
           s.classList.toggle("active", s.id === "section-" + btn.dataset.section);
         });
+        if (btn.dataset.section === "students") loadStudentsTable();
       });
     });
   }
@@ -67,24 +68,39 @@
     state.courses = (res.data || []).map(function (r) { return r.courses; }).filter(Boolean);
 
     var options = state.courses.length ? courseOptions() : '<option value="">No courses assigned</option>';
-    ["attCourse", "filesCourse", "annCourse", "fileCourse", "annFormCourse"].forEach(function (id) {
+    ["attCourse", "filesCourse", "annCourse", "fileCourse", "annFormCourse", "studentsCourse"].forEach(function (id) {
       keepValue($(id), options);
     });
 
     var hasCourses = state.courses.length > 0;
-    $("attCourse").disabled = !hasCourses;
-    $("filesCourse").disabled = !hasCourses;
-    $("annCourse").disabled = !hasCourses;
+    ["attCourse", "filesCourse", "annCourse", "studentsCourse"].forEach(function (id) {
+      $(id).disabled = !hasCourses;
+    });
     $("addFileBtn").disabled = !hasCourses;
     $("addAnnBtn").disabled = !hasCourses;
     $("attSaveBtn").disabled = !hasCourses;
     $("attHint").textContent = hasCourses ? "" : "An administrator has not linked any course to you yet.";
-    if (hasCourses && !$("attDate").value) $("attDate").value = App.todayISO();
+    fillAttDates();
+  }
+
+  /* The session date can only be one of the dates the course actually runs on. */
+  function fillAttDates() {
+    var course = state.courses.find(function (c) { return c.id === $("attCourse").value; });
+    var dates = (course && course.course_dates ? course.course_dates.slice() : []).sort();
+    var sel = $("attDate");
+    sel.innerHTML = dates.length
+      ? dates.map(function (d) { return '<option value="' + d + '">' + App.esc(App.dateLabel(d)) + "</option>"; }).join("")
+      : '<option value="">No dates set</option>';
+    sel.disabled = !dates.length;
+    if (dates.length) {
+      var today = App.todayISO();
+      sel.value = dates.indexOf(today) !== -1 ? today : dates[0];
+    }
   }
 
   /* ======================= Attendance ======================= */
   function studentRow(s) {
-    var choice = state.attendance[s.id] || null;
+    var present = state.attendance[s.id] === "present";
     var name = s.full_name || s.email || "Student";
     return '<div class="row">' +
       App.avatarMarkup(s.avatar_url, name, "avatar-md", s.avatar_position) +
@@ -93,8 +109,7 @@
         '<span class="sub">ID: ' + App.esc(s.member_id || "—") + "</span>" +
       "</div>" +
       '<div class="seg" data-student="' + s.id + '">' +
-        '<button type="button" class="seg-btn seg-present' + (choice === "present" ? " active" : "") + '" data-mark="present">Present</button>' +
-        '<button type="button" class="seg-btn seg-absent' + (choice === "absent" ? " active" : "") + '" data-mark="absent">Absent</button>' +
+        '<button type="button" class="seg-btn seg-present' + (present ? " active" : "") + '" data-mark="present">Present</button>' +
       "</div></div>";
   }
 
@@ -114,7 +129,7 @@
     state.students = [];
     state.attendance = {};
     if (!courseId) { list.innerHTML = emptyBlock("Choose a course to see its students."); return; }
-    if (!date) { list.innerHTML = emptyBlock("Choose the session date."); return; }
+    if (!date) { list.innerHTML = emptyBlock("This course has no session dates yet."); return; }
 
     list.innerHTML = emptyBlock("Loading…");
 
@@ -136,13 +151,15 @@
     renderAttendance();
   }
 
-  function markAttendance(studentId, mark) {
-    if (state.attendance[studentId] === mark) delete state.attendance[studentId];
-    else state.attendance[studentId] = mark;
+  /* Only "present" is marked. Any student left unmarked counts as absent. */
+  function markAttendance(studentId) {
+    if (state.attendance[studentId] === "present") delete state.attendance[studentId];
+    else state.attendance[studentId] = "present";
     var group = $("attList").querySelector('[data-student="' + studentId + '"]');
     if (!group) return;
+    var present = state.attendance[studentId] === "present";
     group.querySelectorAll(".seg-btn").forEach(function (b) {
-      b.classList.toggle("active", state.attendance[studentId] === b.dataset.mark);
+      b.classList.toggle("active", present);
     });
   }
 
@@ -157,11 +174,16 @@
       var del = await db.from("attendance").delete().eq("course_id", courseId).eq("session_date", date);
       if (del.error) throw new Error(del.error.message);
 
-      var rows = state.students
-        .filter(function (s) { return state.attendance[s.id]; })
-        .map(function (s) {
-          return { student_id: s.id, course_id: courseId, session_date: date, status: state.attendance[s.id] };
-        });
+      /* Record everyone: the marked ones are present, the rest are absent. This
+         way the students table can tell an absence from a not-yet-recorded date. */
+      var rows = state.students.map(function (s) {
+        return {
+          student_id: s.id,
+          course_id: courseId,
+          session_date: date,
+          status: state.attendance[s.id] === "present" ? "present" : "absent"
+        };
+      });
       if (rows.length) {
         var ins = await db.from("attendance").insert(rows);
         if (ins.error) throw new Error(ins.error.message);
@@ -173,6 +195,54 @@
     } finally {
       busy(btn, false, "Save attendance");
     }
+  }
+
+  /* ======================= Students table ======================= */
+  async function loadStudentsTable() {
+    var wrap = $("studentsTableWrap");
+    var courseId = $("studentsCourse").value;
+    if (!courseId) { wrap.innerHTML = emptyBlock("Choose a course to see its students."); return; }
+
+    var course = state.courses.find(function (c) { return c.id === courseId; });
+    var dates = (course && course.course_dates ? course.course_dates.slice() : []).sort();
+    if (!dates.length) { wrap.innerHTML = emptyBlock("This course has no dates yet."); return; }
+
+    wrap.innerHTML = emptyBlock("Loading…");
+
+    var studentsRes = await db.from("profiles")
+      .select("id, full_name, email, member_id, avatar_url, avatar_position")
+      .eq("role", "student")
+      .eq("course_id", courseId)
+      .order("member_id", { ascending: true });
+    if (studentsRes.error) { wrap.innerHTML = emptyBlock(studentsRes.error.message); return; }
+    var students = (studentsRes.data || []).sort(App.byMemberId);
+    if (!students.length) { wrap.innerHTML = emptyBlock("No students are enrolled in this course yet."); return; }
+
+    var attRes = await db.from("attendance")
+      .select("student_id, session_date, status")
+      .eq("course_id", courseId);
+    if (attRes.error) { wrap.innerHTML = emptyBlock(attRes.error.message); return; }
+    var marks = {};
+    (attRes.data || []).forEach(function (r) { marks[r.student_id + "|" + r.session_date] = r.status; });
+
+    var head = '<tr><th class="att-th-name">Student</th>' + dates.map(function (d) {
+      return '<th class="att-th-date">' + App.esc(App.dateLabel(d)) + "</th>";
+    }).join("") + "</tr>";
+
+    var body = students.map(function (s) {
+      var cells = dates.map(function (d) {
+        var st = marks[s.id + "|" + d];
+        var cls = st === "present" ? "is-present" : st === "absent" ? "is-absent" : "is-none";
+        return '<td class="att-cell ' + cls + '"></td>';
+      }).join("");
+      return '<tr><td class="att-name">' +
+        '<span class="title">' + App.esc(s.full_name || s.email || "Student") + "</span>" +
+        '<span class="sub">ID: ' + App.esc(s.member_id || "—") + "</span>" +
+        "</td>" + cells + "</tr>";
+    }).join("");
+
+    wrap.innerHTML = '<div class="att-table-scroll"><table class="att-table"><thead>' + head +
+      "</thead><tbody>" + body + "</tbody></table></div>";
   }
 
   /* ======================= Course files ======================= */
@@ -342,14 +412,15 @@
 
   /* ======================= Events + boot ======================= */
   function bindEvents() {
-    $("attCourse").addEventListener("change", loadAttendance);
+    $("attCourse").addEventListener("change", function () { fillAttDates(); loadAttendance(); });
     $("attDate").addEventListener("change", loadAttendance);
     $("attSaveBtn").addEventListener("click", saveAttendance);
+    $("studentsCourse").addEventListener("change", loadStudentsTable);
     $("attList").addEventListener("click", function (e) {
       var btn = e.target.closest("[data-mark]");
       if (!btn) return;
       var group = btn.closest("[data-student]");
-      if (group) markAttendance(group.dataset.student, btn.dataset.mark);
+      if (group) markAttendance(group.dataset.student);
     });
 
     $("filesCourse").addEventListener("change", loadCourseFiles);
@@ -389,7 +460,7 @@
     bindNav();
     bindEvents();
     await loadMyCourses();
-    await Promise.all([loadAttendance(), loadCourseFiles(), loadAnnouncements()]);
+    await Promise.all([loadAttendance(), loadStudentsTable(), loadCourseFiles(), loadAnnouncements()]);
 
     App.setNotifications([
       { title: state.courses.length + " courses", text: "Courses you coordinate." },

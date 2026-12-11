@@ -398,6 +398,23 @@
     window.open(res.data.signedUrl, "_blank", "noopener");
   }
 
+  /* ======================= Navigation ======================= */
+  function bindNav() {
+    document.querySelectorAll(".nav-item").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        document.querySelectorAll(".nav-item").forEach(function (b) {
+          var on = b === btn;
+          b.classList.toggle("active", on);
+          b.setAttribute("aria-selected", String(on));
+        });
+        document.querySelectorAll(".section").forEach(function (s) {
+          s.classList.toggle("active", s.id === "section-" + btn.dataset.section);
+        });
+        if (btn.dataset.section === "students") loadStudents();
+      });
+    });
+  }
+
   /* ======================= Events + boot ======================= */
   function bindEvents() {
     App.bindDaysButtons($("courseCard"));
@@ -482,6 +499,7 @@
     course = courses[0] || null;
 
     renderCourse();
+    bindNav();
     bindEvents();
     await reload();
   }

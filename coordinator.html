@@ -13,7 +13,6 @@
   <main class="page">
     <div class="page-head">
       <h1>Coordinator dashboard</h1>
-      <p>Take attendance, share course files and post announcements for your courses.</p>
     </div>
 
     <div class="app-layout">
@@ -21,6 +20,9 @@
         <span class="side-title">Manage</span>
         <button type="button" class="nav-item active" data-section="attendance" role="tab" aria-selected="true">
           Attendance
+        </button>
+        <button type="button" class="nav-item" data-section="students" role="tab" aria-selected="false">
+          Students
         </button>
         <button type="button" class="nav-item" data-section="files" role="tab" aria-selected="false">
           Course files <span class="nav-count" id="navCountFiles">0</span>
@@ -36,7 +38,6 @@
           <div class="section-head">
             <div>
               <h2>Attendance</h2>
-              <p class="sub">Record present / absent for every student in the course.</p>
             </div>
           </div>
           <div class="field-row" style="max-width:640px">
@@ -46,7 +47,7 @@
             </div>
             <div class="field">
               <label for="attDate">Session date</label>
-              <input class="input" type="date" id="attDate">
+              <select class="select" id="attDate"></select>
             </div>
           </div>
           <div class="section-head" style="margin-bottom:14px">
@@ -54,6 +55,18 @@
             <button type="button" class="btn btn-primary" id="attSaveBtn">Save attendance</button>
           </div>
           <div class="list" id="attList"></div>
+        </section>
+
+        <!-- ======================= Students ======================= -->
+        <section class="section" id="section-students">
+          <div class="section-head">
+            <h2>Students</h2>
+          </div>
+          <div class="field" style="max-width:360px">
+            <label for="studentsCourse">Course</label>
+            <select class="select" id="studentsCourse"></select>
+          </div>
+          <div id="studentsTableWrap"></div>
         </section>
 
         <!-- ===================== Course files ===================== -->
