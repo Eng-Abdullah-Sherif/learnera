@@ -130,6 +130,15 @@ git push -u origin main
 
 The `anon` key in `js/config.js` is safe to commit: it is a public key and every read/write is filtered by the Row Level Security policies in `supabase/schema.sql`.
 
+### Optional — keep the free Supabase project active
+
+[`.github/workflows/keepalive.yml`](.github/workflows/keepalive.yml) sends one GET request to your Supabase REST endpoint every 12 hours (and on demand) so a free project is not paused for inactivity. The URL and the anon key are read from **repository secrets**, never hardcoded.
+
+1. Repository → **Settings → Secrets and variables → Actions → New repository secret**, and add these two secrets (same values as in `js/config.js`):
+   * `SUPABASE_URL` — your project URL, e.g. `https://xxxxxxxxxxxx.supabase.co`
+   * `SUPABASE_ANON_KEY` — your project's `anon` / public key
+2. Open the **Actions** tab → **Supabase keep-alive** → **Run workflow** to run it once and confirm it succeeds.
+
 ---
 
 ## 5. Using the site

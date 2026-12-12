@@ -1,0 +1,24 @@
+name: Supabase keep-alive
+
+# Sends one GET request to the Supabase REST endpoint so the free project is
+# not paused for inactivity. Runs automatically every 12 hours and on demand.
+on:
+  schedule:
+    # Every 12 hours, at 00:00 and 12:00 UTC.
+    - cron: "0 */12 * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send one GET request to Supabase
+        env:
+          # Read from repository secrets — never hardcode these values.
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          curl --silent --show-error --fail --output /dev/null \
+            --header "apikey: ${SUPABASE_ANON_KEY}" \
+            --header "Authorization: Bearer ${SUPABASE_ANON_KEY}" \
+            "${SUPABASE_URL}/rest/v1/"
